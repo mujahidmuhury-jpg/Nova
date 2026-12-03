@@ -26,7 +26,7 @@ async function connectAI(){
 }
 async function sendMessage(){
  const message=input.value.trim();if(!message&&!attachedText)return;
- const full=attachedText?message+"\\n\\nAttached file ("+attachedName+"):\\n"+attachedText:message;
+ const full=attachedText?message+"\n\nAttached file ("+attachedName+"):\n"+attachedText:message;
  addMessage("user",full);input.value="";input.style.height="auto";attachedText="";attachedName="";$("fileName").textContent="";
  if(!chatSession){addMessage("ai","NOVA's secure AI connection is not ready yet. Please refresh the page in a moment. If this continues, check the Firebase AI Logic and App Check setup.");return}
  $("send").disabled=true;$("typing").hidden=false;const reply=addMessage("ai","");
