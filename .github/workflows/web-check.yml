@@ -57,6 +57,10 @@ jobs:
           grep -q 'id="mediaInput"' app/index.html
           grep -q 'inlineData' app/app.js
           grep -q 'sendMessageStream' app/app.js
+          grep -q 'AI READY · FIRST REQUEST PENDING' app/app.js
+          grep -q 'APP CHECK NEEDS SETUP' app/app.js
+          grep -q 'linear-gradient(135deg,#19c9e8' app/capabilities.css
+          grep -q 'flex:0 0 43px' app/capabilities.css
           grep -q 'urlContext' app/app.js
           grep -q 'urlContextMetadata' app/app.js
           grep -q 'history: toGeminiHistory(activeConversation().messages)' app/app.js
