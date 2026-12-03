@@ -136,3 +136,12 @@
 .workspace.open{display:block!important}
 @media(max-width:420px){.nova-topbar{height:50px}.menu-trigger{width:42px;height:42px;min-width:42px}}
 @media(prefers-reduced-motion:reduce){.nova-drawer{transition:none!important}}
+
+/* NOVA top-right overflow menu — deep-space glass theme */
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.overflow-wrap{position:relative}
+.topbar-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.overflow-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:80;width:min(255px,calc(100vw - 30px));padding:8px;border:1px solid rgba(104,157,225,.42);border-radius:16px;background:linear-gradient(150deg,rgba(17,35,65,.98),rgba(5,9,24,.98));box-shadow:0 18px 48px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.06);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:4px}
+.overflow-menu[hidden]{display:none}
+.overflow-menu button{width:100%;min-height:42px;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e8f3ff;text-align:left;font:inherit;font-size:13px}
+.overflow-menu button:hover,.overflow-menu button:focus-visible{outline:none;border-color:rgba(106,171,255,.4);background:rgba(64,116,190,.2)}
