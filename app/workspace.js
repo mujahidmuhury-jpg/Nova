@@ -73,10 +73,34 @@ $("enableNotices").addEventListener("click", async () => {
   const permission = await Notification.requestPermission();
   status(permission === "granted" ? "Notifications enabled. Reminders require this page to stay open." : "Notification permission was not granted.");
 });
+function mergeBackupRecords(current, incoming, kind) {
+  const merged = new Map(current.map(item => [item.id, item]));
+  incoming.slice(-500).forEach(item => {
+    if (!item || typeof item.id !== "string") return;
+    if (kind === "tasks" && typeof item.title === "string") merged.set(item.id, { id: item.id, title: item.title.slice(0, 180), due: typeof item.due === "string" ? item.due : "", done: Boolean(item.done), notified: Boolean(item.notified) });
+    if (kind === "notes" && typeof item.text === "string") merged.set(item.id, { id: item.id, text: item.text.slice(0, 10000), created: Number(item.created) || Date.now() });
+    if (kind === "memories" && typeof item.text === "string") merged.set(item.id, { id: item.id, text: item.text.slice(0, 500), created: Number(item.created) || Date.now() });
+  });
+  return Array.from(merged.values()).slice(-500);
+}
+$("importWorkspace").addEventListener("click", () => $("workspaceImportFile").click());
+$("workspaceImportFile").addEventListener("change", async event => {
+  const file = event.target.files?.[0]; if (!file) return;
+  try {
+    if (file.size > 2000000) throw new Error("Backup must be smaller than 2 MB.");
+    const backup = JSON.parse(await file.text());
+    if (!backup || !Array.isArray(backup.tasks) || !Array.isArray(backup.notes) || !Array.isArray(backup.memories)) throw new Error("This is not a valid NOVA workspace backup.");
+    data.tasks = mergeBackupRecords(data.tasks, backup.tasks, "tasks");
+    data.notes = mergeBackupRecords(data.notes, backup.notes, "notes");
+    data.memories = mergeBackupRecords(data.memories, backup.memories, "memories");
+    save("Backup imported and merged on this device."); render();
+  } catch (error) { status("Backup import failed: " + error.message); }
+  finally { event.target.value = ""; }
+});
 $("exportWorkspace").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...data }, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob), link = document.createElement("a");
-  link.href = url; link.download = "nova-workspace-backup.json"; link.click(); URL.revokeObjectURL(url);
+  link.href = url; link.download = "nova-workspace-backup.json"; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   status("Workspace backup exported.");
 });
 $("openWorkspaceFile").addEventListener("click", () => $("workspaceFileInput").click());
@@ -104,7 +128,8 @@ function checkReminders() {
   const now = Date.now(); let changed = false;
   for (const task of data.tasks) {
     if (!task.done && task.due && !task.notified && new Date(task.due).getTime() <= now) {
-      new Notification("NOVA reminder", { body: task.title });
+      try { new Notification("NOVA reminder", { body: task.title }); }
+      catch { status("Reminder due: " + task.title); }
       task.notified = true; changed = true;
     }
   }
