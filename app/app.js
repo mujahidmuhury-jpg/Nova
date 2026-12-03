@@ -521,6 +521,46 @@ input.addEventListener("input", () => {
 // Optional controls are wired only when present in the page.
 const newChatButton = $("newChat");
 const newChatDrawer = $("newChatDrawer");
+const overflowToggle = $("overflowToggle"), overflowMenu = $("overflowMenu");
+function closeOverflowMenu() {
+  if (!overflowMenu || !overflowToggle) return;
+  overflowMenu.hidden = true;
+  overflowToggle.setAttribute("aria-expanded", "false");
+}
+overflowToggle?.addEventListener("click", () => {
+  const opening = overflowMenu.hidden;
+  overflowMenu.hidden = !opening;
+  overflowToggle.setAttribute("aria-expanded", String(opening));
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest(".overflow-wrap")) closeOverflowMenu();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeOverflowMenu();
+});
+$("quickExportHistory")?.addEventListener("click", () => { closeOverflowMenu(); $("exportHistory").click(); });
+$("quickExportWorkspace")?.addEventListener("click", () => { closeOverflowMenu(); $("exportWorkspace").click(); });
+$("quickImportWorkspace")?.addEventListener("click", () => { closeOverflowMenu(); $("importWorkspace").click(); });
+$("quickSystemStatus")?.addEventListener("click", () => { closeOverflowMenu(); $("capabilityToggle").click(); });
+$("quickInstall")?.addEventListener("click", () => { closeOverflowMenu(); $("installNOVA").click(); });
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  $("installNOVA").hidden = false;
+  $("quickInstall").hidden = false;
+});
+$("installNOVA")?.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) {
+    showNotice("To install NOVA, open your browser menu and choose Add to Home screen or Install app.");
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  $("installNOVA").hidden = true;
+  $("quickInstall").hidden = true;
+});
 const menuToggle = $("menuToggle"), novaDrawer = $("novaDrawer"), drawerScrim = $("drawerScrim");
 function closeNOVA(drawerCloseButton = false) {
   novaDrawer.classList.remove("open"); novaDrawer.setAttribute("aria-hidden", "true");
