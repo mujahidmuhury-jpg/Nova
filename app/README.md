@@ -11,3 +11,10 @@ The browser interface is implemented here. To activate Gemini replies:
 The Android app's `google-services.json` is not a substitute for Web app configuration. Never put a private Gemini API key or service-account key in browser code.
 
 Current starter features: responsive browser chat UI, Firebase AI Logic chat wiring, browser speech-to-text where supported, spoken replies, and small text-file attachments. Camera/video, full-duplex Live voice, cloud-synced sign-in/memory, and Android system control are not enabled in this starter.
+
+
+## Capability dashboard and installable web shell
+
+The browser app includes a **System status** panel that checks browser APIs and local storage at runtime and labels integrations honestly as ready, experimental, local-only, planned, or Android-only. It does not claim to test Android permissions or Play Protect.
+
+The app also includes a web app manifest and a service worker for caching the static app shell. This provides an installable shell and limited offline loading; Firebase AI requests and other remote services still require an internet connection. The service worker does not cache Firebase SDK responses or AI conversations.
