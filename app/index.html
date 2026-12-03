@@ -116,7 +116,7 @@ textarea::placeholder{color:#71849f}
       <textarea id="prompt" rows="1" aria-label="Message NOVA" placeholder="Message NOVA…"></textarea>
       <div class="tools">
         <div class="tool-left">
-          <button class="tool" id="mic" type="button" aria-label="Speak message" title="Speak message">🎙</button>
+          <button class="tool" id="mic" type="button" aria-label="Dictate a message" title="Dictate a message">🎙</button><button class="tool" id="liveVoice" type="button" aria-label="Start live voice conversation" title="Experimental live voice">◎</button>
           <button class="tool" id="attach" type="button" aria-label="Attach text file" title="Attach a text file">＋</button>
           <input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.log">
           <span id="fileName" style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px"></span>
@@ -124,7 +124,7 @@ textarea::placeholder{color:#71849f}
         <button class="send" id="send" type="button">Send ↑</button>
       </div>
     </div>
-    <div class="hint">NOVA can make mistakes. Check important information. Microphone access is optional.</div>
+    <div class="hint">NOVA can make mistakes. Check important information. Live Voice is experimental and requires microphone permission.</div>
   </div>
 </div>
 <script type="module" src="./workspace.js"></script>
