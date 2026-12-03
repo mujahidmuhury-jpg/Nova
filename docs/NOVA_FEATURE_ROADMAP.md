@@ -6,10 +6,12 @@ This roadmap separates browser capabilities from features that require Android p
 
 ### Available in the browser app
 - Multilingual Gemini text chat.
-- Separate local chat history: new chat, restore, delete, export.
+- Separate local chat history: new chat, restore, search, delete, export; active chat context restores after reload.
+- Streaming text responses and multimodal image/video file attachments (up to 12 MB).
 - Local workspace: user-managed tasks, notes, and saved memory; saved memory/open tasks are included as private context in later chat requests.
 - Browser notifications for reminders while the page remains open.
 - Text file import, edit, and download (up to 500 KB).
+- Workspace JSON backup export and manual import/merge across devices.
 - Existing browser speech-to-text dictation and spoken replies.
 
 ### Experimental preview integration
