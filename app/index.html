@@ -7,7 +7,7 @@
 <meta name="description" content="NOVA AI — Beyond Intelligence">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./nova-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./capabilities.css?v=7">
+<link rel="stylesheet" href="./capabilities.css?v=8">
 <title>NOVA AI • Assistant</title>
 <style>
 *{box-sizing:border-box}
@@ -93,7 +93,19 @@ textarea::placeholder{color:#71849f}
   <header class="nova-topbar">
     <button class="menu-trigger" id="menuToggle" type="button" aria-label="Open NOVA menu" aria-expanded="false" aria-controls="novaDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     <span class="topbar-brand">NOVA <small>AI</small></span>
-    <button class="topbar-icon" id="newChat" type="button" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
+    <div class="topbar-actions">
+      <button class="topbar-icon" id="newChat" type="button" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
+      <div class="overflow-wrap">
+        <button class="topbar-icon" id="overflowToggle" type="button" aria-label="More options" title="More options" aria-expanded="false" aria-controls="overflowMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+        <div class="overflow-menu" id="overflowMenu" role="menu" aria-label="More NOVA options" hidden>
+          <button type="button" role="menuitem" id="quickExportHistory">Export chat history</button>
+          <button type="button" role="menuitem" id="quickExportWorkspace">Export workspace backup</button>
+          <button type="button" role="menuitem" id="quickImportWorkspace">Import workspace backup</button>
+          <button type="button" role="menuitem" id="quickSystemStatus">System status</button>
+          <button type="button" role="menuitem" id="quickInstall" hidden>Install NOVA</button>
+        </div>
+      </div>
+    </div>
   </header>
   <button class="drawer-scrim" id="drawerScrim" type="button" aria-label="Close menu" hidden></button>
   <aside class="nova-drawer" id="novaDrawer" aria-label="Main menu" aria-hidden="true">
