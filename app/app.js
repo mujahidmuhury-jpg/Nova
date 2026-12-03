@@ -14,6 +14,89 @@ let attachedName = "";
 let speechEnabled = true;
 let recognition = null;
 let firebaseReady = false;
+const HISTORY_KEY = "nova.chat.history.v1";
+const makeId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+function loadConversations() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    return Array.isArray(saved) ? saved.filter(x => x && typeof x.id === "string" && Array.isArray(x.messages)).slice(0, 30) : [];
+  } catch { return []; }
+}
+let conversations = loadConversations();
+let activeConversationId = conversations[0]?.id || "";
+function persistConversations() {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(conversations)); }
+  catch (error) { showNotice("Chat history could not be saved in this browser. Export important chats and clear some browser storage."); console.warn("NOVA history storage failed:", error); }
+}
+function createConversationRecord() {
+  const item = { id: makeId(), title: "New conversation", updatedAt: Date.now(), messages: [] };
+  conversations.unshift(item); conversations = conversations.slice(0, 30); activeConversationId = item.id;
+  persistConversations(); renderHistory(); return item;
+}
+if (!activeConversationId) createConversationRecord();
+function activeConversation() { return conversations.find(x => x.id === activeConversationId) || createConversationRecord(); }
+function toGeminiHistory(messages) {
+  return messages.filter(m => (m.role === "user" || m.role === "model") && m.text).slice(-60)
+    .map(m => ({ role: m.role, parts: [{ text: m.text }] }));
+}
+function renderHistory() {
+  const list = $("historyList"); if (!list) return;
+  list.replaceChildren();
+  if (!conversations.length) { const empty = document.createElement("div"); empty.className = "history-empty"; empty.textContent = "No saved conversations yet."; list.append(empty); return; }
+  conversations.forEach(item => {
+    const row = document.createElement("div"); row.className = "history-row";
+    const open = document.createElement("button"); open.type = "button"; open.className = "history-open";
+    open.textContent = (item.id === activeConversationId ? "● " : "") + (item.title || "Conversation");
+    open.addEventListener("click", () => openConversation(item.id));
+    const del = document.createElement("button"); del.type = "button"; del.className = "history-delete"; del.textContent = "Delete";
+    del.setAttribute("aria-label", "Delete conversation " + (item.title || ""));
+    del.addEventListener("click", () => {
+      conversations = conversations.filter(x => x.id !== item.id);
+      if (activeConversationId === item.id) {
+        activeConversationId = conversations[0]?.id || "";
+        if (!activeConversationId) createConversationRecord();
+        else openConversation(activeConversationId);
+      }
+      persistConversations(); renderHistory();
+    });
+    row.append(open, del); list.append(row);
+  });
+}
+function paintMessage(role, text) {
+  $("welcome").style.display = "none";
+  const node = document.createElement("article"); node.className = "msg " + (role === "user" ? "user" : "ai");
+  const who = document.createElement("div"); who.className = "who"; who.textContent = role === "user" ? "YOU" : "NOVA";
+  const body = document.createElement("div"); body.textContent = text;
+  node.append(who, body); chatEl.append(node); return body;
+}
+function openConversation(id) {
+  const item = conversations.find(x => x.id === id); if (!item) return;
+  activeConversationId = id; chatEl.replaceChildren();
+  $("welcome").style.display = item.messages.length ? "none" : "";
+  item.messages.forEach(message => paintMessage(message.role, message.text));
+  if (modelInstance) chatSession = modelInstance.startChat({ history: toGeminiHistory(item.messages) });
+  persistConversations(); renderHistory();
+  $("historyPanel").classList.remove("open"); $("historyToggle").setAttribute("aria-expanded", "false");
+}
+function startNewConversation() {
+  createConversationRecord(); chatEl.replaceChildren(); $("welcome").style.display = "";
+  if (modelInstance) chatSession = modelInstance.startChat({ history: toGeminiHistory(activeConversation().messages) });
+  renderHistory(); $("historyPanel").classList.remove("open"); $("historyToggle").setAttribute("aria-expanded", "false");
+}
+function saveConversationMessage(role, text) {
+  if (!text) return;
+  const item = activeConversation();
+  item.messages.push({ role: role === "user" ? "user" : "model", text, createdAt: Date.now() });
+  item.messages = item.messages.slice(-80); item.updatedAt = Date.now();
+  if (role === "user" && item.title === "New conversation") item.title = text.replace(/\s+/g, " ").slice(0, 48) || "Conversation";
+  persistConversations(); renderHistory();
+}
+function restoreConversationView() {
+  const item = activeConversation();
+  chatEl.replaceChildren(); $("welcome").style.display = item.messages.length ? "none" : "";
+  item.messages.forEach(message => paintMessage(message.role, message.text));
+  renderHistory();
+}
 
 function setConnection(state, kind = "") {
   $("connectionState").textContent = state;
@@ -35,17 +118,9 @@ function configured() {
     recaptchaSiteKey && !recaptchaSiteKey.includes("REPLACE_WITH"));
 }
 function addMessage(role, text) {
-  $("welcome").style.display = "none";
-  const node = document.createElement("article");
-  node.className = "msg " + (role === "user" ? "user" : "ai");
-  const who = document.createElement("div");
-  who.className = "who";
-  who.textContent = role === "user" ? "YOU" : "NOVA";
-  const body = document.createElement("div");
-  body.textContent = text;
-  node.append(who, body);
-  chatEl.append(node);
-  node.scrollIntoView({ behavior: "smooth", block: "end" });
+  const body = paintMessage(role, text);
+  if (text) saveConversationMessage(role, text);
+  body.parentElement.scrollIntoView({ behavior: "smooth", block: "end" });
   return body;
 }
 function speak(text) {
@@ -226,10 +301,12 @@ async function sendMessage() {
     const result = await chatSession.sendMessage(full);
     const answer = result.response.text() || "I couldn't generate a text response.";
     reply.textContent = answer;
+    saveConversationMessage("model", answer);
     speak(answer);
   } catch (error) {
     const details = errorDetails(error);
     reply.textContent = "The AI request failed — " + details;
+    saveConversationMessage("model", reply.textContent);
     console.error("NOVA AI request failed:", error);
   } finally {
     $("send").disabled = false;
@@ -247,11 +324,17 @@ input.addEventListener("input", () => {
 });
 // Optional controls are wired only when present in the page.
 const newChatButton = $("newChat");
-if (newChatButton) newChatButton.addEventListener("click", () => {
-  chatEl.replaceChildren();
-  $("welcome").style.display = "";
-  if (modelInstance) chatSession = modelInstance.startChat({ history: [] });
+if (newChatButton) newChatButton.addEventListener("click", startNewConversation);
+$("historyToggle").addEventListener("click", () => {
+  const open = $("historyPanel").classList.toggle("open");
+  $("historyToggle").setAttribute("aria-expanded", String(open));
 });
+$("exportHistory").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), conversations }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob), link = document.createElement("a");
+  link.href = url; link.download = "nova-chat-history.json"; link.click(); URL.revokeObjectURL(url);
+});
+restoreConversationView();
 const speakToggleButton = $("speakToggle");
 if (speakToggleButton) speakToggleButton.addEventListener("click", () => {
   speechEnabled = !speechEnabled;
