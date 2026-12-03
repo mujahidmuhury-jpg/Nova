@@ -41,5 +41,7 @@ jobs:
           grep -q 'history: toGeminiHistory(activeConversation().messages)' app/app.js
           grep -q 'historySearch' app/index.html
           grep -q 'mergeBackupRecords' app/workspace.js
+          grep -q 'clearMemories' app/workspace.js
+          grep -q 'Edit saved memory' app/workspace.js
           grep -q 'workspaceImportFile' app/index.html
           grep -q 'window.location.href="./app/"' index.html
