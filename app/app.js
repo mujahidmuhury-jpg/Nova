@@ -451,7 +451,6 @@ async function toggleLiveCamera() {
     showNotice("Camera could not start: " + errorDetails(error) + " Check camera permission and try again.");
   } finally { button.disabled = false; }
 }
-$("videoCall").addEventListener("click", toggleLiveCamera);
 async function toggleLiveVoice() {
   const button = $("liveVoice");
   if (liveController) {
