@@ -52,6 +52,7 @@ jobs:
           grep -q 'sendVideoRealtime' app/app.js
           grep -q 'id="videoCall"' app/index.html
           grep -q 'toggleLiveVideoCall' app/app.js
+          test "$(grep -c '\$\("videoCall"\)\.addEventListener' app/app.js)" -eq 1
           grep -q 'id="liveVoice"' app/index.html
           grep -q 'id="mediaInput"' app/index.html
           grep -q 'inlineData' app/app.js
