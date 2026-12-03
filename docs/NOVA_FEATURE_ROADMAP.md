@@ -22,6 +22,10 @@ This roadmap separates browser capabilities from features that require Android p
 - Optional camera preview that sends discrete JPEG frames to the active Live session at approximately 1 FPS. This is not a normal high-frame-rate video call.
 - Both Live API features are Public Preview, require user-granted microphone/camera permission, and must be tested in a real supported browser.
 
+### Newly added web diagnostics foundation
+- Runtime capability dashboard for browser support, local storage, configured Firebase web settings, local data counts, and honest labels for integrations not implemented.
+- PWA manifest and service-worker cache for the static app shell; remote AI features still require internet.
+
 ### Not yet implemented
 - Cloud account sign-in and cross-device sync.
 - General Google Search grounding and automatic web discovery remain deferred because they can create additional usage charges; do not enable without a cost decision.
