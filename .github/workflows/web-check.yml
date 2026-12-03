@@ -50,7 +50,9 @@ jobs:
           grep -q 'getLiveGenerativeModel' app/app.js
           grep -q 'id="liveVoice"' app/index.html
           grep -q 'sendVideoRealtime' app/app.js
-          grep -q 'id="liveCamera"' app/index.html
+          grep -q 'id="videoCall"' app/index.html
+          grep -q 'toggleLiveVideoCall' app/app.js
+          grep -q 'id="liveVoice"' app/index.html
           grep -q 'id="mediaInput"' app/index.html
           grep -q 'inlineData' app/app.js
           grep -q 'sendMessageStream' app/app.js
