@@ -279,11 +279,16 @@ async function connectAI() {
     if (!appCheckToken?.token) throw new Error("Firebase App Check did not return a token. Check the reCAPTCHA Enterprise site key and registered domain.");
     const ai = getAI(app, { backend: new GoogleAIBackend() });
     aiInstance = ai;
-    // Firebase AI Logic Live API is a public preview; this free-tier model enables two-way audio.
-    liveModelInstance = getLiveGenerativeModel(ai, {
-      model: "gemini-3.1-flash-live-preview",
-      generationConfig: { responseModalities: [ResponseModality.AUDIO] }
-    });
+    // Keep standard text chat available even if the experimental Live API is unavailable.
+    try {
+      liveModelInstance = getLiveGenerativeModel(ai, {
+        model: "gemini-3.1-flash-live-preview",
+        generationConfig: { responseModalities: [ResponseModality.AUDIO] }
+      });
+    } catch (liveError) {
+      liveModelInstance = null;
+      console.warn("NOVA Live Voice preview is unavailable:", liveError);
+    }
     modelInstance = getGenerativeModel(ai, {
       model: "gemini-4-hydrogen",
       systemInstruction: `You are NOVA (Nova AI), a multilingual personal AI agent and assistant created by Mujahid.
