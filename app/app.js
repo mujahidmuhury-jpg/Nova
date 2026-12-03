@@ -1,7 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
 import { getAI, getGenerativeModel, getLiveGenerativeModel, GoogleAIBackend, ResponseModality, startAudioConversation } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-ai.js";
-import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";\nimport { parseAgentPlan } from "./agent-core.mjs";
+import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";
+import { parseAgentPlan } from "./agent-core.mjs";
 
 const $ = id => document.getElementById(id);
 const chatEl = $("chat");
@@ -404,7 +405,7 @@ async function stopLiveCamera() {
   cameraStream = null;
   const video = $("livePreview"); if (video) video.srcObject = null;
   $("liveVisionPanel")?.classList.remove("open");
-  const button = $("liveCamera"); if (button) { button.textContent = "📷"; button.setAttribute("aria-label", "Start live camera analysis"); }
+  const button = $("videoCall"); if (button) { button.classList.remove("active"); button.setAttribute("aria-label", "Start NOVA video call"); }
   const status = $("liveVisionStatus"); if (status) status.textContent = "Camera is off. Video frames are sent only while this preview is active.";
 }
 async function sendLiveVideoFrame() {
@@ -433,7 +434,7 @@ async function sendLiveVideoFrame() {
   } finally { videoFrameSending = false; }
 }
 async function toggleLiveCamera() {
-  const button = $("liveCamera");
+  const button = $("videoCall");
   if (cameraStream) { await stopLiveCamera(); return; }
   if (!liveSession || !liveController) { showNotice("Start Live Voice first. Live camera analysis uses the same active, microphone-enabled session."); return; }
   if (!navigator.mediaDevices?.getUserMedia) { showNotice("This browser does not support camera access."); return; }
@@ -442,7 +443,7 @@ async function toggleLiveCamera() {
     cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 768 }, height: { ideal: 768 } }, audio: false });
     const video = $("livePreview"); video.srcObject = cameraStream; await video.play();
     $("liveVisionPanel").classList.add("open");
-    button.textContent = "■"; button.setAttribute("aria-label", "Stop live camera analysis");
+    button.classList.add("active"); button.setAttribute("aria-label", "End NOVA video call");
     $("liveVisionStatus").textContent = "Camera is on. Frames are sent to NOVA at about 1 FPS while Live Voice remains active.";
     await sendLiveVideoFrame(); videoFrameTimer = window.setInterval(sendLiveVideoFrame, 1000);
   } catch (error) {
@@ -450,7 +451,7 @@ async function toggleLiveCamera() {
     showNotice("Camera could not start: " + errorDetails(error) + " Check camera permission and try again.");
   } finally { button.disabled = false; }
 }
-$("liveCamera").addEventListener("click", toggleLiveCamera);
+$("videoCall").addEventListener("click", toggleLiveCamera);
 async function toggleLiveVoice() {
   const button = $("liveVoice");
   if (liveController) {
@@ -459,7 +460,7 @@ async function toggleLiveVoice() {
     try { await liveController.stop(); await liveSession?.close?.(); }
     catch (error) { console.warn("NOVA live voice stop warning:", error); }
     liveController = null; liveSession = null;
-    button.textContent = "◎"; button.setAttribute("aria-label", "Start live voice conversation");
+    button.classList.remove("active"); button.setAttribute("aria-label", "Start audio call with NOVA");
     button.disabled = false; setConnection("SECURE AI READY", "ready"); return;
   }
   if (!firebaseReady || !liveModelInstance) { showNotice("NOVA must finish connecting before Live Voice can start."); return; }
@@ -468,7 +469,7 @@ async function toggleLiveVoice() {
     liveSession = await liveModelInstance.connect();
     // Must run from this click so the browser can request microphone access and start audio playback.
     liveController = await startAudioConversation(liveSession);
-    button.textContent = "■"; button.setAttribute("aria-label", "Stop live voice conversation");
+    button.classList.add("active"); button.setAttribute("aria-label", "End audio call with NOVA");
     setConnection("LIVE VOICE ACTIVE", "ready");
   } catch (error) {
     try { await liveSession?.close?.(); } catch (_) {}
@@ -478,6 +479,13 @@ async function toggleLiveVoice() {
   } finally { button.disabled = false; }
 }
 $("liveVoice").addEventListener("click", toggleLiveVoice);
+
+async function toggleLiveVideoCall() {
+  if (liveController && cameraStream) { await toggleLiveVoice(); return; }
+  if (!liveController) { await toggleLiveVoice(); if (!liveController) return; }
+  await toggleLiveCamera();
+}
+$("videoCall").addEventListener("click", toggleLiveVideoCall);
 window.addEventListener("pagehide", () => {
   try {
     if (videoFrameTimer) window.clearInterval(videoFrameTimer);
