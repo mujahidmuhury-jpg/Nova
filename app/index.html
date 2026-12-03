@@ -51,6 +51,19 @@ textarea::placeholder{color:#71849f}
 .send{border:0;border-radius:30px;padding:10px 19px;background:linear-gradient(100deg,#2a9dcc,#7656d8);color:white;font-weight:650}
 .send:disabled{opacity:.5;cursor:wait}
 .hint{text-align:center;color:#71849f;font-size:10px;padding-top:8px}
+.workspace{display:none;margin:0 0 14px;padding:14px;border:1px solid #29436b;border-radius:18px;background:#081225f2;box-shadow:0 12px 36px #0006}
+.workspace.open{display:block}.workspace h2{font-size:17px;font-weight:500;margin:0 0 10px;color:#d9edff}
+.workspace-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.workspace-card{border:1px solid #24385b;border-radius:13px;padding:12px;background:#0b1428}
+.workspace-card h3{font-size:13px;margin:0 0 9px;color:#9fe7ff}
+.workspace input,.workspace textarea{width:100%;border:1px solid #2a4168;border-radius:9px;background:#060d1c;color:#fff;padding:9px;font-size:13px;margin:0 0 7px}
+.workspace textarea{min-height:72px;max-height:160px;resize:vertical}
+.workspace-action{border:1px solid #35527f;border-radius:20px;padding:8px 12px;background:#142441;color:#e5f4ff;font-size:11px;margin:2px}
+.workspace-list{display:flex;flex-direction:column;gap:7px;max-height:220px;overflow:auto}
+.workspace-item{display:flex;align-items:flex-start;gap:8px;padding:8px;border:1px solid #1e3150;border-radius:9px;font-size:12px;color:#dce9fa}
+.workspace-item input{width:auto;margin:2px 0 0}.workspace-item span{flex:1;overflow-wrap:anywhere}
+.workspace-item small{display:block;color:#8ca4c3;margin-top:3px}.workspace-muted{font-size:11px;color:#8ca4c3;line-height:1.5}
+.workspace-status{font-size:11px;color:#9fe7ff;margin-top:7px;min-height:15px}
 #fileInput{display:none}.typing{color:#8fb8d8;font-size:12px;padding:0 4px}
 @media(min-width:760px){.shell{padding-top:10px}.hero{padding-bottom:5px}.symbol{width:230px}.logo{width:390px}.welcome{padding-top:3px}.msg{font-size:15px}}
 @media(max-height:760px){.symbol{width:min(37vw,170px);margin-bottom:-13px}.logo{width:min(68vw,320px)}.welcome{padding-top:2px;padding-bottom:10px}.chips{margin-top:9px}}
@@ -91,6 +104,7 @@ textarea::placeholder{color:#71849f}
     <section class="chat" id="chat" aria-live="polite"></section>
     <div class="typing" id="typing" hidden>NOVA is thinking…</div>
   </main>
+  <section class="workspace" id="workspacePanel" aria-label="NOVA workspace"><h2>Your private workspace</h2><p class="workspace-muted">Tasks, notes and saved memory stay in this browser on this device. They are not cloud-synced yet. Browser reminders work only while this page is open.</p><div class="workspace-grid"><div class="workspace-card"><h3>Tasks & reminders</h3><input id="taskTitle" maxlength="180" placeholder="What do you need to do?"><input id="taskDue" type="datetime-local" aria-label="Optional task reminder time"><button class="workspace-action" id="addTask" type="button">Add task</button><button class="workspace-action" id="enableNotices" type="button">Enable notifications</button><div class="workspace-list" id="taskList"></div></div><div class="workspace-card"><h3>Notes</h3><textarea id="noteText" maxlength="10000" placeholder="Write a note to keep on this device…"></textarea><button class="workspace-action" id="saveNote" type="button">Save note</button><div class="workspace-list" id="noteList"></div></div><div class="workspace-card"><h3>Saved memory</h3><input id="memoryText" maxlength="500" placeholder="A preference or fact you want NOVA to remember…"><button class="workspace-action" id="saveMemory" type="button">Save memory</button><div class="workspace-list" id="memoryList"></div></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="workspace-muted">You control and can delete these local records.</span><button class="workspace-action" id="exportWorkspace" type="button">Export workspace data</button></div><div class="workspace-status" id="workspaceStatus" role="status" aria-live="polite"></div></section>
   <div class="composer-wrap">
     <div class="composer">
       <textarea id="prompt" rows="1" aria-label="Message NOVA" placeholder="Message NOVA…"></textarea>
@@ -107,6 +121,7 @@ textarea::placeholder{color:#71849f}
     <div class="hint">NOVA can make mistakes. Check important information. Microphone access is optional.</div>
   </div>
 </div>
+<script type="module" src="./workspace.js"></script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
