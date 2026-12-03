@@ -283,6 +283,7 @@ async function connectAI() {
     try {
       liveModelInstance = getLiveGenerativeModel(ai, {
         model: "gemini-3.1-flash-live-preview",
+        systemInstruction: "You are NOVA, Mujahid's multilingual personal AI assistant. Speak naturally in the language the user speaks. Be concise, helpful, and honest. You can hear the user and, when the camera is enabled, analyze the visible scene. Do not claim to control the phone or other apps.",
         generationConfig: { responseModalities: [ResponseModality.AUDIO] }
       });
     } catch (liveError) {
