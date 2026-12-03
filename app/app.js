@@ -704,7 +704,7 @@ $("mediaInput").addEventListener("change", async event => {
     updateAttachmentLabel();
   } catch (error) {
     showNotice("The selected media could not be read: " + errorDetails(error));
-  } finally { event.target.value = ""; }
+  } finally { event.target.value = ""; event.target.removeAttribute("capture"); }
 });
 document.querySelectorAll("[data-prompt]").forEach(button => button.addEventListener("click", () => {
   input.value = button.dataset.prompt;
