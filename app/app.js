@@ -1,6 +1,6 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
-import { getAI, getGenerativeModel, getLiveGenerativeModel, GoogleAIBackend, ResponseModality, startAudioConversation } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-ai.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js";
+import { getAI, getGenerativeModel, getLiveGenerativeModel, GoogleAIBackend, ResponseModality, startAudioConversation } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-ai.js";
 import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";
 import { parseAgentPlan } from "./agent-core.mjs";
 
@@ -315,7 +315,13 @@ async function connectAI() {
     // The Firebase AI Logic SDK obtains and refreshes App Check tokens for requests.
     // Do not block chat initialization on a separate preflight token request: let the first
     // real request surface the precise App Check/backend error in the chat UI.
-    const ai = getAI(app, { backend: new GoogleAIBackend() });
+    // Firebase AI Logic can require limited-use tokens when replay protection is enabled.
+    // Enabling them is safe for production and keeps the client aligned with App Check
+    // replay-protection enforcement in Firebase Console.
+    const ai = getAI(app, {
+      backend: new GoogleAIBackend(),
+      useLimitedUseAppCheckTokens: true
+    });
     aiInstance = ai;
     // Keep standard text chat available even if the experimental Live API is unavailable.
     try {
