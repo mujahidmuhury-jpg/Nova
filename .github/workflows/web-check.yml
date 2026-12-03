@@ -21,6 +21,8 @@ jobs:
           node --check app/app.js
           node --check app/workspace.js
           node --check app/capabilities.js
+          node --check app/agent-core.mjs
+          node --test app/agent-core.test.mjs
       - name: Verify browser app files
         run: |
           test -s app/index.html
@@ -28,10 +30,15 @@ jobs:
           test -s app/firebase-config.js
           test -s app/capabilities.js
           test -s app/capabilities.css
+          test -s app/agent-core.mjs
+          test -s app/agent-core.test.mjs
           test -s app/manifest.webmanifest
           test -s app/service-worker.js
           test -s app/nova-icon.svg
           grep -q 'capabilityPanel' app/index.html
+          grep -q 'agentGoal' app/index.html
+          grep -q 'approveAgentPlan' app/index.html
+          grep -q 'parseAgentPlan' app/app.js
           grep -q 'capabilityToggle' app/index.html
           grep -q 'manifest.webmanifest' app/index.html
           grep -q 'serviceWorker.register' app/capabilities.js

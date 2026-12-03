@@ -144,4 +144,4 @@ function checkReminders() {
   }
   if (changed) save("Reminder delivered.");
 }
-render(); checkReminders(); window.setInterval(checkReminders, 30000);
+render(); window.addEventListener("nova:workspace-updated", () => { data = load(); render(); status("Approved AI plan tasks are now in your workspace."); }); checkReminders(); window.setInterval(checkReminders, 30000);
