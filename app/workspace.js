@@ -79,7 +79,7 @@ $("exportWorkspace").addEventListener("click", () => {
   link.href = url; link.download = "nova-workspace-backup.json"; link.click(); URL.revokeObjectURL(url);
   status("Workspace backup exported.");
 });
-function checkReminders() {
+$("openWorkspaceFile").addEventListener("click", () => $("workspaceFileInput").click());\n$("workspaceFileInput").addEventListener("change", async event => {\n  const file = event.target.files?.[0]; if (!file) return;\n  if (file.size > 500000) { status("Choose a file smaller than 500 KB."); event.target.value = ""; return; }\n  $("workspaceFileName").value = file.name;\n  $("workspaceFileContent").value = await file.text();\n  status("File opened in the editor. Download it to save your changes.");\n  event.target.value = "";\n});\n$("downloadWorkspaceFile").addEventListener("click", () => {\n  const rawName = $("workspaceFileName").value.trim() || "nova-note.txt";\n  const fileName = rawName.replace(/[\\\\/:*?"<>|]/g, "_").slice(0, 100);\n  const content = $("workspaceFileContent").value;\n  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });\n  const url = URL.createObjectURL(blob), link = document.createElement("a");\n  link.href = url; link.download = fileName; link.click();\n  window.setTimeout(() => URL.revokeObjectURL(url), 1000);\n  status("File downloaded to your device.");\n});\nfunction checkReminders() {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   const now = Date.now(); let changed = false;
   for (const task of data.tasks) {
