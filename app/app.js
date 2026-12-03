@@ -59,6 +59,15 @@ function renderHistory() {
     const open = document.createElement("button"); open.type = "button"; open.className = "history-open";
     open.textContent = (item.id === activeConversationId ? "● " : "") + (item.title || "Conversation");
     open.addEventListener("click", () => openConversation(item.id));
+    const rename = document.createElement("button"); rename.type = "button"; rename.className = "history-delete"; rename.textContent = "Rename";
+    rename.setAttribute("aria-label", "Rename conversation " + (item.title || ""));
+    rename.addEventListener("click", () => {
+      const title = prompt("Rename conversation", item.title || "Conversation");
+      if (title === null) return;
+      if (!title.trim()) { showNotice("Conversation title cannot be empty."); return; }
+      item.title = title.trim().replace(/\s+/g, " ").slice(0, 60);
+      item.updatedAt = Date.now(); persistConversations(); renderHistory();
+    });
     const del = document.createElement("button"); del.type = "button"; del.className = "history-delete"; del.textContent = "Delete";
     del.setAttribute("aria-label", "Delete conversation " + (item.title || ""));
     del.addEventListener("click", () => {
@@ -70,7 +79,7 @@ function renderHistory() {
       }
       persistConversations(); renderHistory();
     });
-    row.append(open, del); list.append(row);
+    row.append(open, rename, del); list.append(row);
   });
 }
 function renderRetrievedUrls(body, urls) {
