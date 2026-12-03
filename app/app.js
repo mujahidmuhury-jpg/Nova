@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
 import { getAI, getGenerativeModel, getLiveGenerativeModel, GoogleAIBackend, ResponseModality, startAudioConversation } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-ai.js";
 import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";
 import { parseAgentPlan } from "./agent-core.mjs";
@@ -312,9 +312,9 @@ async function connectAI() {
       provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
       isTokenAutoRefreshEnabled: true
     });
-    // Request a real App Check token now so configuration errors are detected before the first chat message.
-    const appCheckToken = await getToken(appCheckInstance);
-    if (!appCheckToken?.token) throw new Error("Firebase App Check did not return a token. Check the reCAPTCHA Enterprise site key and registered domain.");
+    // The Firebase AI Logic SDK obtains and refreshes App Check tokens for requests.
+    // Do not block chat initialization on a separate preflight token request: let the first
+    // real request surface the precise App Check/backend error in the chat UI.
     const ai = getAI(app, { backend: new GoogleAIBackend() });
     aiInstance = ai;
     // Keep standard text chat available even if the experimental Live API is unavailable.
@@ -340,7 +340,7 @@ Do not invent the creator's location, address, personal identifiers, or biograph
     chatSession = modelInstance.startChat({ history: toGeminiHistory(activeConversation().messages) });
     firebaseReady = true;
     $("setupNotice").style.display = "none";
-    setConnection("SECURE AI READY", "ready");
+    setConnection("AI READY · FIRST REQUEST PENDING", "ready");
   } catch (error) {
     firebaseReady = false;
     setConnection("CONNECTION ERROR", "error");
@@ -389,8 +389,26 @@ async function sendMessage() {
     speak(answer);
   } catch (error) {
     const details = errorDetails(error);
-    reply.textContent = "The AI request failed — " + details;
+    const raw = (String(error?.code || "") + " " + String(error?.message || "")).toLowerCase();
+    let guidance = "Check your internet connection and try again.";
+    if (raw.includes("app check") || raw.includes("permission_denied") || raw.includes("403")) {
+      guidance = "Firebase App Check blocked the request. The NOVA web domain must be registered in Firebase App Check (reCAPTCHA Enterprise), and Firebase AI Logic enforcement/replay-protection settings must match the app.";
+      setConnection("APP CHECK NEEDS SETUP", "error");
+    } else if (raw.includes("api key") || raw.includes("invalid_argument") || raw.includes("400")) {
+      guidance = "Check that the Firebase web API key belongs to the NOVA Firebase project and is allowed for this website.";
+      setConnection("FIREBASE CONFIG ERROR", "error");
+    } else if (raw.includes("resource_exhausted") || raw.includes("429") || raw.includes("quota")) {
+      guidance = "The AI service quota or rate limit may have been reached. Wait a little and try again.";
+      setConnection("AI QUOTA / RATE LIMIT", "error");
+    } else if (raw.includes("not found") || raw.includes("404") || raw.includes("model")) {
+      guidance = "The selected AI model may be unavailable for this Firebase AI provider.";
+      setConnection("AI MODEL ERROR", "error");
+    } else {
+      setConnection("AI REQUEST FAILED", "error");
+    }
+    reply.textContent = "NOVA couldn't send this request. " + details + "\n" + guidance;
     saveConversationMessage("model", reply.textContent);
+    showNotice(guidance + " Technical detail: " + details);
     console.error("NOVA AI request failed:", error);
   } finally {
     $("send").disabled = false;
@@ -576,12 +594,14 @@ if (SpeechRecognition) {
   recognition.continuous = false;
   recognition.interimResults = false;
   recognition.lang = navigator.language || "en-US";
+  recognition.onstart = () => showNotice("Listening… speak now. Your words will appear in the message box.");
+  recognition.onend = () => { if ($("setupNotice").textContent.startsWith("Listening")) $("setupNotice").style.display = "none"; };
   recognition.onresult = event => {
     input.value = (input.value + " " + event.results[0][0].transcript).trim();
     input.dispatchEvent(new Event("input"));
     input.focus();
   };
-  recognition.onerror = () => addMessage("ai", "Speech recognition is unavailable. You can type your message instead.");
+  recognition.onerror = event => showNotice("Microphone input failed: " + (event.error || "speech recognition error") + ". Check browser microphone permission and try again.");
   $("mic").addEventListener("click", () => { try { recognition.start(); } catch (_) {} });
 } else {
   $("mic").addEventListener("click", () => addMessage("ai", "Speech recognition is not supported by this browser. Try Chrome or type your message."));
