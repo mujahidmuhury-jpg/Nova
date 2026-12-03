@@ -127,7 +127,7 @@ function saveConversationMessage(role, text, urls = []) {
 function restoreConversationView() {
   const item = activeConversation();
   chatEl.replaceChildren(); $("welcome").style.display = item.messages.length ? "none" : "";
-  item.messages.forEach(message => paintMessage(message.role, message.text));
+  item.messages.forEach(message => paintMessage(message.role, message.text, message.urls || []));
   renderHistory();
 }
 function getWorkspaceContext() {
