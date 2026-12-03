@@ -1,5 +1,5 @@
 // Firebase Web App configuration for NOVA.
-// This web configuration is intended to be used by the Firebase client SDK.
+// Firebase web config and reCAPTCHA site keys are public client-side identifiers.
 // Never put a private Gemini API key or service-account key in browser code.
 export const firebaseConfig = {
   apiKey: "AIzaSyCo1Exvfk0TyrSkTrRpUjErRaj9Wj_x3wc",
@@ -10,3 +10,6 @@ export const firebaseConfig = {
   appId: "1:1088379461009:web:1533535739535158418e30",
   measurementId: "G-5TD2VM1CD2"
 };
+
+// Google Cloud Fraud Defense (reCAPTCHA Enterprise) site key registered in Firebase App Check.
+export const recaptchaSiteKey = "6Le-9T0uAAAAACKXRLc46dDqO4AmQenIwzKuC-3V";
