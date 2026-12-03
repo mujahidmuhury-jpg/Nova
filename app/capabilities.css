@@ -13,3 +13,11 @@
 .capability-badge.warning{border-color:#80622a;color:#ffe2a0;background:#2a2110}
 .capability-badge.experimental{border-color:#5c4a91;color:#d1c1ff;background:#20183a}
 .capability-footnote{font-size:10px;color:#8198b5;line-height:1.5;margin:10px 0 0}
+
+.agent-planner{margin:14px 0;padding:13px;border:1px solid #29456c;border-radius:13px;background:rgba(10,22,42,.72)}
+.agent-planner h3{margin:0 0 6px;color:#e5f2ff;font-size:15px}
+.agent-planner textarea{display:block;width:100%;box-sizing:border-box;min-height:76px;margin:8px 0;padding:10px;border:1px solid #29456c;border-radius:9px;background:#071326;color:#edf6ff;font:inherit;resize:vertical}
+.agent-plan-preview{margin:10px 0;padding:10px;border:1px solid #35527f;border-radius:9px;color:#dce9fa}
+.agent-plan-preview h4{margin:0 0 8px;color:#fff}
+.agent-plan-preview ol{margin:0;padding-left:22px}
+.agent-plan-preview li{padding:3px 0;line-height:1.45}
