@@ -1,0 +1,26 @@
+name: Check NOVA browser app
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  browser-app-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate browser JavaScript syntax
+        run: node --check app/app.js
+      - name: Verify browser app files
+        run: |
+          test -s app/index.html
+          test -s app/app.js
+          test -s app/firebase-config.js
+          grep -q 'window.location.href="./app/"' index.html
