@@ -79,8 +79,15 @@ function renderDiagnostics() {
 }
 
 $("capabilityToggle")?.addEventListener("click", () => {
-  const open = panel.classList.toggle("open");
+  const open = !panel.classList.contains("open");
+  panel.classList.toggle("open", open);
   $("capabilityToggle").setAttribute("aria-expanded", String(open));
+  $("capabilityToggle").classList.toggle("selected", open);
+  const drawer = $("novaDrawer"), scrim = $("drawerScrim"), menu = $("menuToggle");
+  drawer?.classList.remove("open");
+  if (drawer) drawer.setAttribute("aria-hidden", "true");
+  if (scrim) scrim.hidden = true;
+  menu?.setAttribute("aria-expanded", "false");
   if (open) renderDiagnostics();
 });
 $("refreshCapabilities")?.addEventListener("click", renderDiagnostics);
