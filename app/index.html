@@ -121,8 +121,8 @@ textarea::placeholder{color:#71849f}
       <div class="tools">
         <div class="tool-left">
           <button class="tool" id="mic" type="button" aria-label="Dictate a message" title="Dictate a message">🎙</button><button class="tool" id="liveVoice" type="button" aria-label="Start live voice conversation" title="Experimental live voice">◎</button><button class="tool" id="liveCamera" type="button" aria-label="Start live camera analysis" title="Send camera frames to NOVA">📷</button>
-          <button class="tool" id="attach" type="button" aria-label="Attach text file" title="Attach a text file">＋</button>
-          <input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.log">
+          <button class="tool" id="attach" type="button" aria-label="Attach text file" title="Attach a text file">＋</button><button class="tool" id="mediaAttach" type="button" aria-label="Attach image or video" title="Attach image or video">▧</button>
+          <input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.log"><input id="mediaInput" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" style="display:none">
           <span id="fileName" style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px"></span>
         </div>
         <button class="send" id="send" type="button">Send ↑</button>
