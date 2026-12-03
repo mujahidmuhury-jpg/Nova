@@ -351,7 +351,7 @@ Do not invent the creator's location, address, personal identifiers, or biograph
 
 async function sendMessage() {
   const message = input.value.trim();
-  if (!message && !attachedText && !attachedMediaPart) return;
+  if (!message && !attachedText && !attachedMediaPart) { showNotice("আগে একটি বার্তা লিখুন অথবা + বাটন থেকে ফাইল/ছবি যোগ করুন।"); input.focus(); return; }
   if (!firebaseReady || !chatSession) {
     showNotice("NOVA is not connected yet. Check the connection notice above before sending.");
     return;
@@ -541,7 +541,22 @@ if (speakToggleButton) speakToggleButton.addEventListener("click", () => {
 function updateAttachmentLabel() {
   $("fileName").textContent = [attachedName, attachedMediaName].filter(Boolean).join(" + ");
 }
-$("attach").addEventListener("click", () => $("fileInput").click());
+const attachMenuToggle = $("attachMenuToggle");
+const attachMenu = $("attachMenu");
+function closeAttachMenu() {
+  attachMenu.hidden = true;
+  attachMenuToggle.setAttribute("aria-expanded", "false");
+}
+attachMenuToggle.addEventListener("click", () => {
+  const opening = attachMenu.hidden;
+  attachMenu.hidden = !opening;
+  attachMenuToggle.setAttribute("aria-expanded", String(opening));
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest(".attach-menu-wrap")) closeAttachMenu();
+});
+document.addEventListener("keydown", event => { if (event.key === "Escape") closeAttachMenu(); });
+$("attach").addEventListener("click", () => { closeAttachMenu(); $("fileInput").click(); });
 $("fileInput").addEventListener("change", async event => {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -555,7 +570,7 @@ $("fileInput").addEventListener("change", async event => {
   updateAttachmentLabel();
   event.target.value = "";
 });
-$("mediaAttach").addEventListener("click", () => $("mediaInput").click());
+$("mediaAttach").addEventListener("click", () => { closeAttachMenu(); $("mediaInput").click(); });
 $("mediaInput").addEventListener("change", async event => {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -602,7 +617,7 @@ if (SpeechRecognition) {
     input.focus();
   };
   recognition.onerror = event => showNotice("Microphone input failed: " + (event.error || "speech recognition error") + ". Check browser microphone permission and try again.");
-  $("mic").addEventListener("click", () => { try { recognition.start(); } catch (_) {} });
+  $("mic").addEventListener("click", () => { try { recognition.start(); } catch (error) { showNotice("Microphone could not start: " + errorDetails(error) + ". Try again after checking microphone permission."); } });
 } else {
   $("mic").addEventListener("click", () => addMessage("ai", "Speech recognition is not supported by this browser. Try Chrome or type your message."));
 }
