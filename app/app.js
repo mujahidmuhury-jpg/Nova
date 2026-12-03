@@ -521,16 +521,6 @@ input.addEventListener("input", () => {
 // Optional controls are wired only when present in the page.
 const newChatButton = $("newChat");
 const newChatDrawer = $("newChatDrawer");
-const overflowToggle = $("overflowToggle"), overflowMenu = $("overflowMenu");
-function closeOverflow() { overflowMenu.hidden = true; overflowToggle.setAttribute("aria-expanded", "false"); }
-overflowToggle.addEventListener("click", () => { const opening = overflowMenu.hidden; overflowMenu.hidden = !opening; overflowToggle.setAttribute("aria-expanded", String(opening)); });
-document.addEventListener("click", event => { if (!event.target.closest(".overflow-wrap")) closeOverflow(); });
-document.addEventListener("keydown", event => { if (event.key === "Escape") closeOverflow(); });
-$("menuExportHistory").addEventListener("click", () => { closeOverflow(); $("exportHistory").click(); });
-$("menuExportWorkspace").addEventListener("click", () => { closeOverflow(); $("exportWorkspace").click(); });
-$("menuImportWorkspace").addEventListener("click", () => { closeOverflow(); $("importWorkspace").click(); });
-$("menuSystemStatus").addEventListener("click", () => { closeOverflow(); $("capabilityToggle").click(); });
-$("menuInstall").addEventListener("click", () => { closeOverflow(); $("installNOVA").click(); });
 const menuToggle = $("menuToggle"), novaDrawer = $("novaDrawer"), drawerScrim = $("drawerScrim");
 function closeNOVA(drawerCloseButton = false) {
   novaDrawer.classList.remove("open"); novaDrawer.setAttribute("aria-hidden", "true");
@@ -544,9 +534,23 @@ menuToggle.addEventListener("click", () => novaDrawer.classList.contains("open")
 $("menuClose").addEventListener("click", () => closeNOVA(true));
 drawerScrim.addEventListener("click", () => closeNOVA());
 document.addEventListener("keydown", event => { if (event.key === "Escape") closeNOVA(); });
-$("workspaceToggle").addEventListener("click", () => closeNOVA());
-$("capabilityToggle").addEventListener("click", () => { /* Keep the drawer open to show system status. */ });
-if (newChatButton) newChatButton.addEventListener("click", startNewConversation);
+$("workspaceToggle").addEventListener("click", () => {
+  closeNOVA();
+  $("workspacePanel").classList.add("open");
+  $("workspacePanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("workspaceToggle").classList.add("selected");
+});
+$("capabilityToggle").addEventListener("click", () => {
+  const panel = $("capabilityPanel");
+  const opening = !panel.classList.contains("open");
+  panel.classList.toggle("open", opening);
+  $("capabilityToggle").setAttribute("aria-expanded", String(opening));
+  $("capabilityToggle").classList.toggle("selected", opening);
+});
+$("drawerExportHistory").addEventListener("click", () => $("exportHistory").click());
+$("drawerExportWorkspace").addEventListener("click", () => $("exportWorkspace").click());
+$("drawerImportWorkspace").addEventListener("click", () => $("importWorkspace").click());
+if (newChatButton) newChatButton.addEventListener("click", () => { startNewConversation(); $("workspacePanel").classList.remove("open"); });
 if (newChatDrawer) newChatDrawer.addEventListener("click", () => { startNewConversation(); closeNOVA(); });
 $("historySearch").addEventListener("input", renderHistory);
 $("historyToggle").addEventListener("click", () => {
