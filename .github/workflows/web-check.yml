@@ -27,4 +27,6 @@ jobs:
           test -s app/firebase-config.js
           grep -q 'workspace.js' app/index.html
           grep -q 'nova.workspace.v1' app/workspace.js
+          grep -q 'historyPanel' app/index.html
+          grep -q 'nova.chat.history.v1' app/app.js
           grep -q 'window.location.href="./app/"' index.html
