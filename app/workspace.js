@@ -1,0 +1,93 @@
+const KEY = "nova.workspace.v1";
+const $ = id => document.getElementById(id);
+const empty = { tasks: [], notes: [], memories: [] };
+let data = load();
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    return saved && typeof saved === "object" ? {
+      tasks: Array.isArray(saved.tasks) ? saved.tasks : [],
+      notes: Array.isArray(saved.notes) ? saved.notes : [],
+      memories: Array.isArray(saved.memories) ? saved.memories : []
+    } : structuredClone(empty);
+  } catch { return structuredClone(empty); }
+}
+function save(message = "Saved on this device.") {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); status(message); }
+  catch { status("Storage is full or unavailable. Export your data and free some browser storage."); }
+}
+function status(message) { $("workspaceStatus").textContent = message; }
+function safeDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleString();
+}
+function makeItem(text, detail, checked, onToggle, onDelete) {
+  const row = document.createElement("div"); row.className = "workspace-item";
+  if (onToggle) {
+    const check = document.createElement("input"); check.type = "checkbox"; check.checked = Boolean(checked);
+    check.setAttribute("aria-label", "Mark task complete"); check.addEventListener("change", () => onToggle(check.checked)); row.append(check);
+  }
+  const content = document.createElement("span"); content.textContent = text;
+  if (detail) { const small = document.createElement("small"); small.textContent = detail; content.append(small); }
+  const del = document.createElement("button"); del.className = "workspace-action"; del.type = "button"; del.textContent = "Delete"; del.setAttribute("aria-label", "Delete " + text.slice(0, 40)); del.addEventListener("click", onDelete);
+  row.append(content, del); return row;
+}
+function render() {
+  const tasks = $("taskList"), notes = $("noteList"), memories = $("memoryList");
+  tasks.replaceChildren(); notes.replaceChildren(); memories.replaceChildren();
+  if (!data.tasks.length) tasks.textContent = "No tasks yet.";
+  data.tasks.forEach(task => tasks.append(makeItem(task.title, task.due ? "Reminder: " + safeDate(task.due) : "", task.done,
+    done => { task.done = done; save(); render(); }, () => { data.tasks = data.tasks.filter(x => x.id !== task.id); save("Task deleted."); render(); })));
+  if (!data.notes.length) notes.textContent = "No saved notes yet.";
+  data.notes.forEach(note => notes.append(makeItem(note.text, new Date(note.created).toLocaleString(), false, null,
+    () => { data.notes = data.notes.filter(x => x.id !== note.id); save("Note deleted."); render(); })));
+  if (!data.memories.length) memories.textContent = "No saved memories yet.";
+  data.memories.forEach(memory => memories.append(makeItem(memory.text, "Saved " + new Date(memory.created).toLocaleString(), false, null,
+    () => { data.memories = data.memories.filter(x => x.id !== memory.id); save("Memory deleted."); render(); })));
+}
+$("workspaceToggle").addEventListener("click", () => {
+  const open = $("workspacePanel").classList.toggle("open");
+  $("workspaceToggle").setAttribute("aria-expanded", String(open));
+  if (open) $("workspacePanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+$("addTask").addEventListener("click", () => {
+  const title = $("taskTitle").value.trim(); if (!title) { status("Write a task first."); return; }
+  const due = $("taskDue").value ? new Date($("taskDue").value).toISOString() : "";
+  if (due && new Date(due).getTime() < Date.now()) { status("Choose a future reminder time."); return; }
+  data.tasks.unshift({ id: crypto.randomUUID(), title, due, done: false, notified: false });
+  $("taskTitle").value = ""; $("taskDue").value = ""; save("Task added."); render();
+});
+$("saveNote").addEventListener("click", () => {
+  const value = $("noteText").value.trim(); if (!value) { status("Write a note first."); return; }
+  data.notes.unshift({ id: crypto.randomUUID(), text: value, created: Date.now() });
+  $("noteText").value = ""; save("Note saved."); render();
+});
+$("saveMemory").addEventListener("click", () => {
+  const value = $("memoryText").value.trim(); if (!value) { status("Write a memory first."); return; }
+  data.memories.unshift({ id: crypto.randomUUID(), text: value, created: Date.now() });
+  $("memoryText").value = ""; save("Memory saved locally."); render();
+});
+$("enableNotices").addEventListener("click", async () => {
+  if (!("Notification" in window)) { status("This browser does not support notifications."); return; }
+  const permission = await Notification.requestPermission();
+  status(permission === "granted" ? "Notifications enabled. Reminders require this page to stay open." : "Notification permission was not granted.");
+});
+$("exportWorkspace").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...data }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob), link = document.createElement("a");
+  link.href = url; link.download = "nova-workspace-backup.json"; link.click(); URL.revokeObjectURL(url);
+  status("Workspace backup exported.");
+});
+function checkReminders() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const now = Date.now(); let changed = false;
+  for (const task of data.tasks) {
+    if (!task.done && task.due && !task.notified && new Date(task.due).getTime() <= now) {
+      new Notification("NOVA reminder", { body: task.title });
+      task.notified = true; changed = true;
+    }
+  }
+  if (changed) save("Reminder delivered.");
+}
+render(); checkReminders(); window.setInterval(checkReminders, 30000);
