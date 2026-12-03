@@ -103,9 +103,9 @@ function getWorkspaceContext() {
     const memories = Array.isArray(data.memories) ? data.memories.map(x => x.text).filter(Boolean).slice(0, 30) : [];
     const tasks = Array.isArray(data.tasks) ? data.tasks.filter(x => x && !x.done).slice(0, 20) : [];
     const lines = [];
-    if (memories.length) lines.push("User-approved saved memory:\\n" + memories.map(x => "- " + x).join("\\n"));
-    if (tasks.length) lines.push("Open tasks saved in the user's local NOVA workspace:\\n" + tasks.map(x => "- " + x.title + (x.due ? " (due " + x.due + ")" : "")).join("\\n"));
-    return lines.length ? "[Private local workspace context — use only when relevant; do not expose it unnecessarily]\\n" + lines.join("\\n\\n") : "";
+    if (memories.length) lines.push("User-approved saved memory:\n" + memories.map(x => "- " + x).join("\n"));
+    if (tasks.length) lines.push("Open tasks saved in the user's local NOVA workspace:\n" + tasks.map(x => "- " + x.title + (x.due ? " (due " + x.due + ")" : "")).join("\n"));
+    return lines.length ? "[Private local workspace context — use only when relevant; do not expose it unnecessarily]\n" + lines.join("\n\n") : "";
   } catch { return ""; }
 }
 
@@ -310,7 +310,7 @@ async function sendMessage() {
   const reply = addMessage("ai", "");
   try {
     const workspaceContext = getWorkspaceContext();
-    const modelInput = workspaceContext ? workspaceContext + "\\n\\nUser message:\\n" + full : full;
+    const modelInput = workspaceContext ? workspaceContext + "\n\nUser message:\n" + full : full;
     const result = await chatSession.sendMessage(modelInput);
     const answer = result.response.text() || "I couldn't generate a text response.";
     reply.textContent = answer;
