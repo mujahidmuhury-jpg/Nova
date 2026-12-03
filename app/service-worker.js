@@ -1,4 +1,4 @@
-const CACHE = "nova-web-shell-v2";
+const CACHE = "nova-web-shell-v3";
 const SHELL = [
   "./",
   "./index.html",
