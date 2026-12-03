@@ -51,8 +51,10 @@ function toGeminiHistory(messages) {
 function renderHistory() {
   const list = $("historyList"); if (!list) return;
   list.replaceChildren();
-  if (!conversations.length) { const empty = document.createElement("div"); empty.className = "history-empty"; empty.textContent = "No saved conversations yet."; list.append(empty); return; }
-  conversations.forEach(item => {
+  const query = $("historySearch")?.value.trim().toLowerCase() || "";
+  const visible = conversations.filter(item => !query || (item.title || "").toLowerCase().includes(query) || item.messages.some(message => (message.text || "").toLowerCase().includes(query)));
+  if (!visible.length) { const empty = document.createElement("div"); empty.className = "history-empty"; empty.textContent = conversations.length ? "No matching conversations." : "No saved conversations yet."; list.append(empty); return; }
+  visible.forEach(item => {
     const row = document.createElement("div"); row.className = "history-row";
     const open = document.createElement("button"); open.type = "button"; open.className = "history-open";
     open.textContent = (item.id === activeConversationId ? "● " : "") + (item.title || "Conversation");
@@ -485,6 +487,7 @@ input.addEventListener("input", () => {
 // Optional controls are wired only when present in the page.
 const newChatButton = $("newChat");
 if (newChatButton) newChatButton.addEventListener("click", startNewConversation);
+$("historySearch").addEventListener("input", renderHistory);
 $("historyToggle").addEventListener("click", () => {
   const open = $("historyPanel").classList.toggle("open");
   $("historyToggle").setAttribute("aria-expanded", String(open));
