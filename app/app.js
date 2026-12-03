@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
 import { getAI, getGenerativeModel, getLiveGenerativeModel, GoogleAIBackend, ResponseModality, startAudioConversation } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-ai.js";
-import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";
+import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";\nimport { parseAgentPlan } from "./agent-core.mjs";
 
 const $ = id => document.getElementById(id);
 const chatEl = $("chat");
@@ -579,4 +579,55 @@ if (SpeechRecognition) {
 } else {
   $("mic").addEventListener("click", () => addMessage("ai", "Speech recognition is not supported by this browser. Try Chrome or type your message."));
 }
-connectAI();
+
+let pendingAgentPlan = null;
+const plannerStatus = $("agentPlanStatus");
+const plannerPreview = $("agentPlanPreview");
+const approvePlanButton = $("approveAgentPlan");
+$("createAgentPlan").addEventListener("click", async () => {
+  const goal = $("agentGoal").value.trim();
+  if (!goal) { plannerStatus.textContent = "Describe your goal first."; return; }
+  if (!firebaseReady || !modelInstance) { plannerStatus.textContent = "NOVA AI is not connected yet."; return; }
+  const createButton = $("createAgentPlan");
+  createButton.disabled = true; approvePlanButton.hidden = true;
+  plannerPreview.hidden = true; plannerPreview.replaceChildren(); pendingAgentPlan = null;
+  plannerStatus.textContent = "NOVA is breaking your goal into practical steps…";
+  try {
+    const prompt = `Create a practical, safe, beginner-friendly checklist for this goal: ${goal}
+Return ONLY valid JSON with this exact shape: {"title":"short plan title","steps":["one actionable step","next step"]}.
+Use 3 to 10 concise steps, maximum 12. Do not claim to perform any step. Do not include dangerous, illegal, financial transactions, account changes, or irreversible actions as automatic tasks; frame sensitive actions as user-reviewed steps. Keep each step under 180 characters.`;
+    const result = await modelInstance.generateContent(prompt);
+    const plan = parseAgentPlan(result.response.text());
+    pendingAgentPlan = plan;
+    const heading = document.createElement("h4"); heading.textContent = plan.title; plannerPreview.append(heading);
+    const list = document.createElement("ol");
+    plan.steps.forEach(step => { const item = document.createElement("li"); item.textContent = step; list.append(item); });
+    plannerPreview.append(list); plannerPreview.hidden = false;
+    approvePlanButton.hidden = false;
+    plannerStatus.textContent = "Draft ready. Review every step before adding it to your local task list.";
+  } catch (error) {
+    plannerStatus.textContent = "Could not create a plan: " + errorDetails(error);
+    console.error("NOVA agent planner failed:", error);
+  } finally { createButton.disabled = false; }
+});
+approvePlanButton.addEventListener("click", () => {
+  if (!pendingAgentPlan) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem("nova.workspace.v1") || "{}");
+    const tasks = Array.isArray(saved.tasks) ? saved.tasks : [];
+    const now = Date.now();
+    const additions = pendingAgentPlan.steps.map((title, index) => ({
+      id: crypto.randomUUID(), title, due: "", done: false, notified: false,
+      created: now + index, source: "user-approved-agent-plan", planTitle: pendingAgentPlan.title
+    }));
+    localStorage.setItem("nova.workspace.v1", JSON.stringify({
+      tasks: [...additions, ...tasks].slice(0, 500),
+      notes: Array.isArray(saved.notes) ? saved.notes : [],
+      memories: Array.isArray(saved.memories) ? saved.memories : []
+    }));
+    window.dispatchEvent(new Event("nova:workspace-updated"));
+    plannerStatus.textContent = additions.length + " approved steps added to your local task list.";
+    pendingAgentPlan = null; approvePlanButton.hidden = true;
+  } catch (error) { plannerStatus.textContent = "Could not save the plan: " + errorDetails(error); }
+});
+\nconnectAI();
