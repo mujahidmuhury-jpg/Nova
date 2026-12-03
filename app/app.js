@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js";
 import { getAI, getGenerativeModel, getLiveGenerativeModel, GoogleAIBackend, ResponseModality, startAudioConversation } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-ai.js";
 import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";
 import { parseAgentPlan } from "./agent-core.mjs";
@@ -313,6 +313,10 @@ async function connectAI() {
       provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
       isTokenAutoRefreshEnabled: true
     });
+    // Validate that the browser can obtain an attestation token before presenting NOVA as ready.
+    // This catches an incomplete/mismatched reCAPTCHA Enterprise key at startup instead of
+    // waiting for the user's first chat message to fail.
+    await getToken(appCheckInstance, true);
     // The Firebase AI Logic SDK obtains and refreshes App Check tokens for requests.
     // Do not block chat initialization on a separate preflight token request: let the first
     // real request surface the precise App Check/backend error in the chat UI.
@@ -350,8 +354,10 @@ Do not invent the creator's location, address, personal identifiers, or biograph
     setConnection("AI READY · FIRST REQUEST PENDING", "ready");
   } catch (error) {
     firebaseReady = false;
-    setConnection("CONNECTION ERROR", "error");
-    showNotice("NOVA connection check failed — " + errorDetails(error) + " Check Firebase AI Logic, App Check registration, and the reCAPTCHA Enterprise site key.");
+    const detail = errorDetails(error);
+    const appCheckFailure = /app.?check|recaptcha/i.test(detail);
+    setConnection(appCheckFailure ? "APP CHECK NEEDS SETUP" : "CONNECTION ERROR", "error");
+    showNotice("NOVA could not initialize secure AI access — " + detail + ". Verify that the reCAPTCHA Enterprise key is a score-based Web key for the exact published domain, that the same key is registered for this Firebase Web app, and that Firebase AI Logic replay-protection settings match the client.");
     console.error("NOVA Firebase initialization failed:", error);
   }
 }
