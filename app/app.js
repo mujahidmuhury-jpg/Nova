@@ -238,14 +238,17 @@ input.addEventListener("input", () => {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 140) + "px";
 });
-$("newChat").addEventListener("click", () => {
+// Optional controls are wired only when present in the page.
+const newChatButton = $("newChat");
+if (newChatButton) newChatButton.addEventListener("click", () => {
   chatEl.replaceChildren();
   $("welcome").style.display = "";
   if (modelInstance) chatSession = modelInstance.startChat({ history: [] });
 });
-$("speakToggle").addEventListener("click", () => {
+const speakToggleButton = $("speakToggle");
+if (speakToggleButton) speakToggleButton.addEventListener("click", () => {
   speechEnabled = !speechEnabled;
-  $("speakToggle").textContent = speechEnabled ? "🔊 Voice" : "🔇 Voice";
+  speakToggleButton.textContent = speechEnabled ? "🔊 Voice" : "🔇 Voice";
   if (!speechEnabled && "speechSynthesis" in window) speechSynthesis.cancel();
 });
 $("attach").addEventListener("click", () => $("fileInput").click());
