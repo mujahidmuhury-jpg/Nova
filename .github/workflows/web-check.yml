@@ -35,4 +35,5 @@ jobs:
           grep -q 'id="liveCamera"' app/index.html
           grep -q 'id="mediaInput"' app/index.html
           grep -q 'inlineData' app/app.js
+          grep -q 'sendMessageStream' app/app.js
           grep -q 'window.location.href="./app/"' index.html

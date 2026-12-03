@@ -334,8 +334,17 @@ async function sendMessage() {
   try {
     const workspaceContext = getWorkspaceContext();
     const modelInput = workspaceContext ? workspaceContext + "\n\nUser message:\n" + userMessage : userMessage;
-    const result = await chatSession.sendMessage(mediaPart ? [modelInput, mediaPart] : modelInput);
-    const answer = result.response.text() || "I couldn't generate a text response.";
+    const result = await chatSession.sendMessageStream(mediaPart ? [modelInput, mediaPart] : modelInput);
+    let streamedAnswer = "";
+    for await (const chunk of result.stream) {
+      const part = chunk.text();
+      if (part) {
+        streamedAnswer += part;
+        reply.textContent = streamedAnswer;
+      }
+    }
+    const finalResponse = await result.response;
+    const answer = finalResponse.text() || streamedAnswer || "I couldn't generate a text response.";
     reply.textContent = answer;
     saveConversationMessage("model", answer);
     speak(answer);
