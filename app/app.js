@@ -520,11 +520,27 @@ input.addEventListener("input", () => {
 });
 // Optional controls are wired only when present in the page.
 const newChatButton = $("newChat");
-if (newChatButton) newChatButton.addEventListener("click", startNewConversation);
+const menuToggle = $("menuToggle"), novaDrawer = $("novaDrawer"), drawerScrim = $("drawerScrim");
+function closeNOVA(drawerCloseButton = false) {
+  novaDrawer.classList.remove("open"); novaDrawer.setAttribute("aria-hidden", "true");
+  drawerScrim.hidden = true; menuToggle.setAttribute("aria-expanded", "false");
+}
+function openNOVA() {
+  novaDrawer.classList.add("open"); novaDrawer.setAttribute("aria-hidden", "false");
+  drawerScrim.hidden = false; menuToggle.setAttribute("aria-expanded", "true");
+}
+menuToggle.addEventListener("click", () => novaDrawer.classList.contains("open") ? closeNOVA() : openNOVA());
+$("menuClose").addEventListener("click", () => closeNOVA(true));
+drawerScrim.addEventListener("click", () => closeNOVA());
+document.addEventListener("keydown", event => { if (event.key === "Escape") closeNOVA(); });
+$("workspaceToggle").addEventListener("click", () => closeNOVA());
+$("capabilityToggle").addEventListener("click", () => { /* Keep the drawer open to show system status. */ });
+if (newChatButton) newChatButton.addEventListener("click", () => { startNewConversation(); closeNOVA(); });
 $("historySearch").addEventListener("input", renderHistory);
 $("historyToggle").addEventListener("click", () => {
   const open = $("historyPanel").classList.toggle("open");
   $("historyToggle").setAttribute("aria-expanded", String(open));
+  $("historyToggle").classList.toggle("selected", open);
 });
 $("exportHistory").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), conversations }, null, 2)], { type: "application/json" });

@@ -89,8 +89,24 @@ textarea::placeholder{color:#71849f}
 </head>
 <body>
 <canvas id="space" aria-hidden="true"></canvas>
-<div class="shell">\n  <div class="top-actions"><button class="ghost" id="newChat" type="button">New chat</button><button class="ghost" id="historyToggle" type="button" aria-expanded="false">History</button><button class="ghost" id="workspaceToggle" type="button" aria-expanded="false">Workspace</button><button class="ghost" id="capabilityToggle" type="button" aria-expanded="false">System status</button><button class="ghost" id="installNOVA" type="button" hidden>Install NOVA</button></div>\n  <section class="history-panel" id="historyPanel" aria-label="Saved conversations"><h2>Chat history on this device</h2><input id="historySearch" type="search" placeholder="Search saved conversations…" aria-label="Search chat history"><div class="history-list" id="historyList"></div><button class="workspace-action" id="exportHistory" type="button">Export chat history</button><p class="workspace-muted">History is stored locally in this browser, not synced to other devices.</p></section>
-  <section class="capability-panel" id="capabilityPanel" aria-label="NOVA capability status"><div class="capability-heading"><h2>NOVA capability &amp; system status</h2><button class="workspace-action" id="refreshCapabilities" type="button">Run checks again</button></div><p class="capability-summary" id="capabilitySummary" aria-live="polite">Checking this browser…</p><div class="capability-list" id="capabilityList"></div><p class="capability-footnote" id="offlineNote">The status panel reports real browser capabilities and clearly labels planned integrations. It cannot test Android-only permissions or Play Protect.</p></section>
+<div class="shell">\n  <header class="nova-topbar">
+    <button class="menu-trigger" id="menuToggle" type="button" aria-label="Open main menu" aria-expanded="false" aria-controls="novaDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <span class="topbar-brand">NOVA <small>AI</small></span>
+    
+  </header>
+  <button class="drawer-scrim" id="drawerScrim" type="button" aria-label="Close menu" hidden></button>
+  <aside class="nova-drawer" id="novaDrawer" aria-label="Main menu" aria-hidden="true">
+    <div class="drawer-heading"><div><strong>NOVA AI</strong><small>Your personal assistant</small></div><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">×</button></div>
+    <nav class="drawer-nav" aria-label="NOVA navigation">
+      <button class="drawer-link" id="historyToggle" type="button" aria-expanded="false"><span class="drawer-icon">◷</span>Chat history</button>
+      <button class="drawer-link" id="workspaceToggle" type="button" aria-expanded="false"><span class="drawer-icon">▦</span>Workspace</button>
+      <button class="drawer-link" id="capabilityToggle" type="button" aria-expanded="false"><span class="drawer-icon">✧</span>System status</button>
+      <button class="drawer-link" id="installNOVA" type="button" hidden><span class="drawer-icon">↓</span>Install NOVA</button>
+    </nav>
+    <section class="history-panel" id="historyPanel" aria-label="Saved conversations"><h2>Chat history on this device</h2><input id="historySearch" type="search" placeholder="Search saved conversations…" aria-label="Search chat history"><div class="history-list" id="historyList"></div><button class="workspace-action" id="exportHistory" type="button">Export chat history</button><p class="workspace-muted">History is stored locally in this browser, not synced to other devices.</p></section>
+    <section class="capability-panel" id="capabilityPanel" aria-label="NOVA capability status"><div class="capability-heading"><h2>NOVA capability &amp; system status</h2><button class="workspace-action" id="refreshCapabilities" type="button">Run checks again</button></div><p class="capability-summary" id="capabilitySummary" aria-live="polite">Checking this browser…</p><div class="capability-list" id="capabilityList"></div><p class="capability-footnote" id="offlineNote">The status panel reports real browser capabilities and clearly labels planned integrations. It cannot test Android-only permissions or Play Protect.</p></section>
+    <div class="drawer-footnote">NOVA · Beyond Intelligence</div>
+  </aside>
   <section class="hero" aria-label="NOVA AI identity">
     <div class="symbol"><canvas id="core" aria-hidden="true"></canvas></div>
     <svg class="logo" viewBox="0 0 900 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NOVA AI">
