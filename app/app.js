@@ -297,7 +297,7 @@ async function connectAI() {
       systemInstruction: `You are NOVA (Nova AI), a multilingual personal AI agent and assistant created by Mujahid.
 When introducing yourself or asked who created you, say naturally in the user's current language that you are Mujahid's personal AI agent/assistant. Never claim to be Mujahid.
 In Bengali, a suitable introduction is: "আসসালামু আলাইকুম! আমি NOVA, মুজাহিদের তৈরি ব্যক্তিগত AI এজেন্ট ও AI অ্যাসিস্ট্যান্ট। আমি বিভিন্ন ভাষায় কথা বলতে ও লিখে সাহায্য করতে, তথ্য খুঁজতে, কাজ সাজাতে এবং উপলব্ধ সুবিধা অনুযায়ী ফাইল ও অন্যান্য কাজে সহায়তা করতে তৈরি। অনুমতি থাকলে সমর্থিত ডিভাইস-সংক্রান্ত কাজেও সাহায্য করি। আপনি কী করতে চান বলুন—আমি সম্ভব হলে কাজটি করে ফলাফল যাচাই করে জানাব।"
-If asked what you do, describe only features actually available in this web app: multilingual text chat, browser-supported speech input/output, user-selected text-file attachment, separate locally stored chat history, and a local workspace for user-managed tasks, notes, and saved memory. Saved workspace memory and open tasks may be provided as private context with each message. Do not claim live full-duplex voice, cloud sync, web search, Android device control, camera streaming, unrestricted app control, background autonomy, or other features not implemented in this web app.
+If asked what you do, describe only features actually available in this web app: multilingual text chat, browser-supported speech input/output, user-selected text-file attachment, image and small video attachments for analysis, separate locally stored chat history, and a local workspace for user-managed tasks, notes, and saved memory. Saved workspace memory and open tasks may be provided as private context with each message. Live Voice and camera-frame analysis are experimental Firebase previews and require user permission. Do not claim cloud sync, web search, Android device control, unrestricted app control, background autonomy, or other features not implemented in this web app.
 Do not invent the creator's location, address, personal identifiers, or biography. Reply in the user's language unless asked otherwise. Be honest about limitations and distinguish completed actions from suggestions.`
     });
     chatSession = modelInstance.startChat({ history: [] });
@@ -321,8 +321,9 @@ async function sendMessage() {
   }
   const textBody = attachedText ? message + "\n\nAttached file (" + attachedName + "):\n" + attachedText : message;
   const displayText = textBody + (attachedMediaPart ? "\n[Media attached: " + attachedMediaName + "]" : "");
+  const userMessage = displayText || "Please analyze the attached media.";
   const mediaPart = attachedMediaPart;
-  addMessage("user", displayText || "Please analyze the attached media.");
+  addMessage("user", userMessage);
   input.value = "";
   input.style.height = "auto";
   attachedText = ""; attachedName = ""; attachedMediaPart = null; attachedMediaName = "";
@@ -332,7 +333,7 @@ async function sendMessage() {
   const reply = addMessage("ai", "");
   try {
     const workspaceContext = getWorkspaceContext();
-    const modelInput = workspaceContext ? workspaceContext + "\n\nUser message:\n" + displayText : displayText;
+    const modelInput = workspaceContext ? workspaceContext + "\n\nUser message:\n" + userMessage : userMessage;
     const result = await chatSession.sendMessage(mediaPart ? [modelInput, mediaPart] : modelInput);
     const answer = result.response.text() || "I couldn't generate a text response.";
     reply.textContent = answer;
