@@ -12,4 +12,4 @@ export const firebaseConfig = {
 };
 
 // Google Cloud Fraud Defense (reCAPTCHA Enterprise) site key registered in Firebase App Check.
-export const recaptchaSiteKey = "6Le-9T0uAAAAACKXRLc46dDqO4AmQenIwzKuC-3V";
+export const recaptchaSiteKey = "6Le-9T0uAAAAACkXRLc46dDq04AmQanlwzKuC-3V";
