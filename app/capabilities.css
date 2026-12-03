@@ -95,3 +95,16 @@
 .nova-drawer .history-panel,.nova-drawer .capability-panel{margin:4px 0 12px;max-height:48vh;overflow:auto}
 @media(max-width:420px){.nova-topbar{height:46px}.menu-trigger{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.nova-drawer{transition:none}}
+
+/* Top-right quick actions and functional overflow menu */
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.topbar-icon{width:40px;height:40px;display:grid;place-items:center;border:1px solid #35527f;border-radius:50%;background:linear-gradient(145deg,#142849,#10172c);color:#eaf5ff;box-shadow:0 5px 18px #0005}
+.topbar-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.topbar-icon:hover{border-color:#7bbcff;filter:brightness(1.15)}
+.overflow-wrap{position:relative}
+.overflow-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:50;width:min(250px,calc(100vw - 32px));padding:7px;border:1px solid #385780;border-radius:15px;background:linear-gradient(150deg,#132744,#090f20);box-shadow:0 16px 42px #000b;display:flex;flex-direction:column;gap:4px}
+.overflow-menu[hidden]{display:none}
+.overflow-menu button{width:100%;padding:11px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e8f3ff;text-align:left;font-size:12px}
+.overflow-menu button:hover{border-color:#365986;background:#1b3457}
+.new-chat-link{border-color:#4b75b7;background:linear-gradient(110deg,#183d70,#34306e);font-weight:650}
+.plus-nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
