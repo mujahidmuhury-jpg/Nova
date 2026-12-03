@@ -1,0 +1,15 @@
+.capability-panel{display:none;margin:8px 0 12px;padding:14px;border:1px solid #29436b;border-radius:16px;background:#081225f5;box-shadow:0 12px 36px #0006}
+.capability-panel.open{display:block}
+.capability-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.capability-heading h2{font-size:16px;font-weight:500;margin:0;color:#d9edff}
+.capability-summary{font-size:11px;color:#9fe7ff;line-height:1.5;margin:8px 0}
+.capability-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}
+.capability-item{border:1px solid #24385b;border-radius:11px;padding:10px;background:#0b1428;min-width:0}
+.capability-item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.capability-item strong{font-size:12px;color:#e4f2ff}
+.capability-item p{font-size:11px;line-height:1.45;color:#91a9c6;margin:7px 0 0;overflow-wrap:anywhere}
+.capability-badge{flex:0 0 auto;border:1px solid #365075;border-radius:20px;padding:3px 7px;font-size:9px;color:#c8d9ee}
+.capability-badge.ready{border-color:#286a58;color:#9df2d0;background:#0c2b25}
+.capability-badge.warning{border-color:#80622a;color:#ffe2a0;background:#2a2110}
+.capability-badge.experimental{border-color:#5c4a91;color:#d1c1ff;background:#20183a}
+.capability-footnote{font-size:10px;color:#8198b5;line-height:1.5;margin:10px 0 0}

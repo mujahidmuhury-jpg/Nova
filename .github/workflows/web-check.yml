@@ -20,11 +20,22 @@ jobs:
         run: |
           node --check app/app.js
           node --check app/workspace.js
+          node --check app/capabilities.js
       - name: Verify browser app files
         run: |
           test -s app/index.html
           test -s app/app.js
           test -s app/firebase-config.js
+          test -s app/capabilities.js
+          test -s app/capabilities.css
+          test -s app/manifest.webmanifest
+          test -s app/service-worker.js
+          test -s app/nova-icon.svg
+          grep -q 'capabilityPanel' app/index.html
+          grep -q 'capabilityToggle' app/index.html
+          grep -q 'manifest.webmanifest' app/index.html
+          grep -q 'serviceWorker.register' app/capabilities.js
+          grep -q 'Android phone control' app/capabilities.js
           grep -q 'workspace.js' app/index.html
           grep -q 'nova.workspace.v1' app/workspace.js
           grep -q 'historyPanel' app/index.html
