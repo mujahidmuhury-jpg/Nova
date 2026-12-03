@@ -1,8 +1,9 @@
-const CACHE = "nova-web-shell-v1";
+const CACHE = "nova-web-shell-v2";
 const SHELL = [
   "./",
   "./index.html",
   "./app.js",
+  "./agent-core.mjs",
   "./workspace.js",
   "./capabilities.js",
   "./capabilities.css",
