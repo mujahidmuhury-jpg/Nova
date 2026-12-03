@@ -22,17 +22,33 @@
 .agent-plan-preview ol{margin:0;padding-left:22px}
 .agent-plan-preview li{padding:3px 0;line-height:1.45}
 
-/* Refined chat composer: preserve NOVA's existing dark space palette. */
-.composer{padding:10px 12px 9px;border-radius:24px}
-.composer textarea{min-height:48px;padding:9px 10px}
-.tools{gap:9px;align-items:center}
-.tool-left{gap:8px;flex:1;flex-wrap:nowrap}
-.tool{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background .18s,border-color .18s,transform .18s}
-.tool svg,.send svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tool:hover{background:#182b49;border-color:#5276a8;transform:translateY(-1px)}
-.tool.active{background:#3b1830;border-color:#b54f78;color:#ffd5e2;box-shadow:0 0 0 3px #b54f7822}
-.send{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 17px}
-.send svg{width:17px;height:17px}
-.send span{font-size:13px}
-#fileName{max-width:90px!important}
-@media(max-width:390px){.tool-left{gap:5px}.tool{width:36px;height:36px}.send{padding:8px 12px}.composer{padding:8px}}
+/* Premium, compact NOVA composer. Keep the original midnight-space theme. */
+.composer{padding:10px 11px 9px;border-radius:23px;border-color:#344d78;background:linear-gradient(145deg,rgba(12,22,43,.98),rgba(5,10,24,.98));box-shadow:0 12px 36px #0009,0 0 22px #3979c51c}
+.composer textarea{min-height:46px;padding:8px 10px}
+.tools{gap:7px;align-items:center}
+.tool-left{gap:6px;flex:1 1 auto;min-width:0;flex-wrap:nowrap}
+.tool{width:36px;height:36px;flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:13px;color:#fff;border:1px solid transparent;box-shadow:inset 0 1px #ffffff30,0 4px 12px #0005;transition:filter .18s,transform .18s,box-shadow .18s}
+.tool svg,.send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#mic{background:linear-gradient(145deg,#16b9d5,#1767b9);border-color:#47d8f1}
+#liveVoice{background:linear-gradient(145deg,#9164f4,#5634bd);border-color:#b39aff}
+#videoCall{background:linear-gradient(145deg,#ed62b0,#a32b83);border-color:#ff9bd2}
+#attach{background:linear-gradient(145deg,#efa94a,#b96a20);border-color:#ffd18a}
+#mediaAttach{background:linear-gradient(145deg,#32c995,#16836f);border-color:#83f0c9}
+.tool:hover{filter:brightness(1.16);transform:translateY(-2px);box-shadow:inset 0 1px #ffffff45,0 7px 16px #0007}
+.tool:active{transform:translateY(0) scale(.96)}
+.tool.active{filter:brightness(1.18);box-shadow:0 0 0 2px #fff8,0 0 18px currentColor}
+.tool:disabled{opacity:.48;filter:grayscale(.5)}
+.send{width:43px;height:43px;min-width:43px;flex:0 0 43px;padding:0;border:1px solid #8eeaff;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;gap:0;background:linear-gradient(135deg,#19c9e8 0%,#3979ee 48%,#8152e8 100%);color:#fff;box-shadow:inset 0 1px #ffffff70,0 5px 16px #287be866,0 0 18px #39c9ef33;transition:filter .18s,transform .18s,box-shadow .18s}
+.send svg{width:20px;height:20px;stroke-width:2.2}
+.send span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.send:hover{filter:brightness(1.13);transform:translateY(-2px);box-shadow:inset 0 1px #ffffff85,0 8px 20px #287be899,0 0 24px #39c9ef55}
+.send:active{transform:translateY(0) scale(.96)}
+.send:disabled{opacity:.55;filter:saturate(.55);cursor:wait}
+.ghost,.workspace-action,.chip{transition:filter .18s,transform .18s,box-shadow .18s}
+.ghost{border-color:#3c5d91;background:linear-gradient(135deg,#142d50,#25214c);color:#dff4ff;box-shadow:inset 0 1px #ffffff20,0 3px 10px #0004}
+.chip{border-color:#3b6c9e;background:linear-gradient(135deg,#103c58,#27234f);color:#e6f7ff;box-shadow:inset 0 1px #ffffff20,0 4px 12px #0003}
+.workspace-action{border-color:#49659a;background:linear-gradient(135deg,#193c64,#39265f);color:#f0eaff;box-shadow:inset 0 1px #ffffff25,0 3px 10px #0004}
+.ghost:hover,.workspace-action:hover,.chip:hover{filter:brightness(1.17);transform:translateY(-1px)}
+#fileName{max-width:62px!important;min-width:0}
+@media(max-width:420px){.tool-left{gap:5px}.tool{width:34px;height:34px;flex-basis:34px}.tools{gap:6px}.send{width:41px;height:41px;min-width:41px;flex-basis:41px}.composer{padding:8px}.composer textarea{min-height:44px}#fileName{max-width:48px!important}}
+@media(max-width:350px){.tool-left{gap:4px}.tool{width:31px;height:31px;flex-basis:31px}.send{width:39px;height:39px;min-width:39px;flex-basis:39px}#fileName{display:none}}
