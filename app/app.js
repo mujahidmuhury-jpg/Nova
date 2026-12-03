@@ -535,7 +535,7 @@ drawerScrim.addEventListener("click", () => closeNOVA());
 document.addEventListener("keydown", event => { if (event.key === "Escape") closeNOVA(); });
 $("workspaceToggle").addEventListener("click", () => closeNOVA());
 $("capabilityToggle").addEventListener("click", () => { /* Keep the drawer open to show system status. */ });
-if (newChatButton) newChatButton.addEventListener("click", () => { startNewConversation(); closeNOVA drawerClose(); });
+if (newChatButton) newChatButton.addEventListener("click", () => { startNewConversation(); closeNOVA(); });
 $("historySearch").addEventListener("input", renderHistory);
 $("historyToggle").addEventListener("click", () => {
   const open = $("historyPanel").classList.toggle("open");
