@@ -7,7 +7,7 @@
 <meta name="description" content="NOVA AI — Beyond Intelligence">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./nova-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./capabilities.css">
+<link rel="stylesheet" href="./capabilities.css?v=6">
 <title>NOVA AI • Assistant</title>
 <style>
 *{box-sizing:border-box}
@@ -89,22 +89,11 @@ textarea::placeholder{color:#71849f}
 </head>
 <body>
 <canvas id="space" aria-hidden="true"></canvas>
-<div class="shell">\n  <header class="nova-topbar">
-    <button class="menu-trigger" id="menuToggle" type="button" aria-label="Open main menu" aria-expanded="false" aria-controls="novaDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<div class="shell">
+  <header class="nova-topbar">
+    <button class="menu-trigger" id="menuToggle" type="button" aria-label="Open NOVA menu" aria-expanded="false" aria-controls="novaDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     <span class="topbar-brand">NOVA <small>AI</small></span>
-    <div class="topbar-actions">
-      <button class="topbar-icon" id="newChat" type="button" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
-      <div class="overflow-wrap">
-        <button class="topbar-icon" id="overflowToggle" type="button" aria-label="More options" title="More options" aria-expanded="false" aria-controls="overflowMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
-        <div class="overflow-menu" id="overflowMenu" hidden role="menu" aria-label="More NOVA options">
-          <button type="button" role="menuitem" id="menuExportHistory">Export chat history</button>
-          <button type="button" role="menuitem" id="menuExportWorkspace">Export workspace backup</button>
-          <button type="button" role="menuitem" id="menuImportWorkspace">Import workspace backup</button>
-          <button type="button" role="menuitem" id="menuSystemStatus">System status</button>
-          <button type="button" role="menuitem" id="menuInstall" hidden>Install NOVA</button>
-        </div>
-      </div>
-    </div>
+    <button class="topbar-icon" id="newChat" type="button" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
   </header>
   <button class="drawer-scrim" id="drawerScrim" type="button" aria-label="Close menu" hidden></button>
   <aside class="nova-drawer" id="novaDrawer" aria-label="Main menu" aria-hidden="true">
@@ -115,6 +104,9 @@ textarea::placeholder{color:#71849f}
       <button class="drawer-link" id="workspaceToggle" type="button" aria-expanded="false"><span class="drawer-icon">▦</span>Workspace</button>
       <button class="drawer-link" id="capabilityToggle" type="button" aria-expanded="false"><span class="drawer-icon">✧</span>System status</button>
       <button class="drawer-link" id="installNOVA" type="button" hidden><span class="drawer-icon">↓</span>Install NOVA</button>
+      <button class="drawer-link" id="drawerExportHistory" type="button"><span class="drawer-icon">⇩</span>Export chat history</button>
+      <button class="drawer-link" id="drawerExportWorkspace" type="button"><span class="drawer-icon">▣</span>Export workspace backup</button>
+      <button class="drawer-link" id="drawerImportWorkspace" type="button"><span class="drawer-icon">⇧</span>Import workspace backup</button>
     </nav>
     <section class="history-panel" id="historyPanel" aria-label="Saved conversations"><h2>Chat history on this device</h2><input id="historySearch" type="search" placeholder="Search saved conversations…" aria-label="Search chat history"><div class="history-list" id="historyList"></div><button class="workspace-action" id="exportHistory" type="button">Export chat history</button><p class="workspace-muted">History is stored locally in this browser, not synced to other devices.</p></section>
     <section class="capability-panel" id="capabilityPanel" aria-label="NOVA capability status"><div class="capability-heading"><h2>NOVA capability &amp; system status</h2><button class="workspace-action" id="refreshCapabilities" type="button">Run checks again</button></div><p class="capability-summary" id="capabilitySummary" aria-live="polite">Checking this browser…</p><div class="capability-list" id="capabilityList"></div><p class="capability-footnote" id="offlineNote">The status panel reports real browser capabilities and clearly labels planned integrations. It cannot test Android-only permissions or Play Protect.</p></section>
