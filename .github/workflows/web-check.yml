@@ -36,4 +36,6 @@ jobs:
           grep -q 'id="mediaInput"' app/index.html
           grep -q 'inlineData' app/app.js
           grep -q 'sendMessageStream' app/app.js
+          grep -q 'urlContext' app/app.js
+          grep -q 'urlContextMetadata' app/app.js
           grep -q 'window.location.href="./app/"' index.html
