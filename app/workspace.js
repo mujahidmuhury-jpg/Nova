@@ -22,7 +22,7 @@ function safeDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleString();
 }
-function makeItem(text, detail, checked, onToggle, onDelete) {
+function makeItem(text, detail, checked, onToggle, onEdit, onDelete) {
   const row = document.createElement("div"); row.className = "workspace-item";
   if (onToggle) {
     const check = document.createElement("input"); check.type = "checkbox"; check.checked = Boolean(checked);
@@ -30,20 +30,24 @@ function makeItem(text, detail, checked, onToggle, onDelete) {
   }
   const content = document.createElement("span"); content.textContent = text;
   if (detail) { const small = document.createElement("small"); small.textContent = detail; content.append(small); }
+  if (onEdit) {
+    const edit = document.createElement("button"); edit.className = "workspace-action"; edit.type = "button"; edit.textContent = "Edit";
+    edit.setAttribute("aria-label", "Edit " + text.slice(0, 40)); edit.addEventListener("click", onEdit); row.append(content, edit);
+  } else row.append(content);
   const del = document.createElement("button"); del.className = "workspace-action"; del.type = "button"; del.textContent = "Delete"; del.setAttribute("aria-label", "Delete " + text.slice(0, 40)); del.addEventListener("click", onDelete);
-  row.append(content, del); return row;
+  row.append(del); return row;
 }
 function render() {
   const tasks = $("taskList"), notes = $("noteList"), memories = $("memoryList");
   tasks.replaceChildren(); notes.replaceChildren(); memories.replaceChildren();
   if (!data.tasks.length) tasks.textContent = "No tasks yet.";
   data.tasks.forEach(task => tasks.append(makeItem(task.title, task.due ? "Reminder: " + safeDate(task.due) : "", task.done,
-    done => { task.done = done; save(); render(); }, () => { data.tasks = data.tasks.filter(x => x.id !== task.id); save("Task deleted."); render(); })));
+    done => { task.done = done; save(); render(); }, () => { const title = prompt("Edit task", task.title); if (title === null) return; if (!title.trim()) { status("Task title cannot be empty."); return; } task.title = title.trim().slice(0,180); save("Task updated."); render(); }, () => { data.tasks = data.tasks.filter(x => x.id !== task.id); save("Task deleted."); render(); })));
   if (!data.notes.length) notes.textContent = "No saved notes yet.";
-  data.notes.forEach(note => notes.append(makeItem(note.text, new Date(note.created).toLocaleString(), false, null,
+  data.notes.forEach(note => notes.append(makeItem(note.text, new Date(note.created).toLocaleString(), false, null, () => { const text = prompt("Edit note", note.text); if (text === null) return; if (!text.trim()) { status("Note cannot be empty."); return; } note.text = text.trim().slice(0,10000); save("Note updated."); render(); },
     () => { data.notes = data.notes.filter(x => x.id !== note.id); save("Note deleted."); render(); })));
   if (!data.memories.length) memories.textContent = "No saved memories yet.";
-  data.memories.forEach(memory => memories.append(makeItem(memory.text, "Saved " + new Date(memory.created).toLocaleString(), false, null,
+  data.memories.forEach(memory => memories.append(makeItem(memory.text, "Saved " + new Date(memory.created).toLocaleString(), false, null, () => { const text = prompt("Edit saved memory", memory.text); if (text === null) return; if (!text.trim()) { status("Memory cannot be empty."); return; } memory.text = text.trim().slice(0,500); save("Memory updated."); render(); },
     () => { data.memories = data.memories.filter(x => x.id !== memory.id); save("Memory deleted."); render(); })));
 }
 $("workspaceToggle").addEventListener("click", () => {
@@ -62,6 +66,11 @@ $("saveNote").addEventListener("click", () => {
   const value = $("noteText").value.trim(); if (!value) { status("Write a note first."); return; }
   data.notes.unshift({ id: crypto.randomUUID(), text: value, created: Date.now() });
   $("noteText").value = ""; save("Note saved."); render();
+});
+$("clearMemories").addEventListener("click", () => {
+  if (!data.memories.length) { status("There are no saved memories to clear."); return; }
+  if (!confirm("Delete all saved memories from this device? This cannot be undone unless you have a backup.")) return;
+  data.memories = []; save("All saved memories cleared from this device."); render();
 });
 $("saveMemory").addEventListener("click", () => {
   const value = $("memoryText").value.trim(); if (!value) { status("Write a memory first."); return; }
