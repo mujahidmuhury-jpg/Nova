@@ -92,12 +92,25 @@ textarea::placeholder{color:#71849f}
 <div class="shell">\n  <header class="nova-topbar">
     <button class="menu-trigger" id="menuToggle" type="button" aria-label="Open main menu" aria-expanded="false" aria-controls="novaDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <span class="topbar-brand">NOVA <small>AI</small></span>
-    
+    <div class="topbar-actions">
+      <button class="topbar-icon" id="newChat" type="button" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
+      <div class="overflow-wrap">
+        <button class="topbar-icon" id="overflowToggle" type="button" aria-label="More options" title="More options" aria-expanded="false" aria-controls="overflowMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+        <div class="overflow-menu" id="overflowMenu" hidden role="menu" aria-label="More NOVA options">
+          <button type="button" role="menuitem" id="menuExportHistory">Export chat history</button>
+          <button type="button" role="menuitem" id="menuExportWorkspace">Export workspace backup</button>
+          <button type="button" role="menuitem" id="menuImportWorkspace">Import workspace backup</button>
+          <button type="button" role="menuitem" id="menuSystemStatus">System status</button>
+          <button type="button" role="menuitem" id="menuInstall" hidden>Install NOVA</button>
+        </div>
+      </div>
+    </div>
   </header>
   <button class="drawer-scrim" id="drawerScrim" type="button" aria-label="Close menu" hidden></button>
   <aside class="nova-drawer" id="novaDrawer" aria-label="Main menu" aria-hidden="true">
     <div class="drawer-heading"><div><strong>NOVA AI</strong><small>Your personal assistant</small></div><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">×</button></div>
     <nav class="drawer-nav" aria-label="NOVA navigation">
+      <button class="drawer-link new-chat-link" id="newChatDrawer" type="button"><span class="drawer-icon plus-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>New chat</button>
       <button class="drawer-link" id="historyToggle" type="button" aria-expanded="false"><span class="drawer-icon">◷</span>Chat history</button>
       <button class="drawer-link" id="workspaceToggle" type="button" aria-expanded="false"><span class="drawer-icon">▦</span>Workspace</button>
       <button class="drawer-link" id="capabilityToggle" type="button" aria-expanded="false"><span class="drawer-icon">✧</span>System status</button>
