@@ -51,9 +51,17 @@ function render() {
     () => { data.memories = data.memories.filter(x => x.id !== memory.id); save("Memory deleted."); render(); })));
 }
 $("workspaceToggle").addEventListener("click", () => {
-  const open = $("workspacePanel").classList.toggle("open");
+  const panel = $("workspacePanel");
+  const open = !panel.classList.contains("open");
+  panel.classList.toggle("open", open);
   $("workspaceToggle").setAttribute("aria-expanded", String(open));
-  if (open) $("workspacePanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $("workspaceToggle").classList.toggle("selected", open);
+  const drawer = $("novaDrawer"), scrim = $("drawerScrim"), menu = $("menuToggle");
+  drawer?.classList.remove("open");
+  if (drawer) drawer.setAttribute("aria-hidden", "true");
+  if (scrim) scrim.hidden = true;
+  menu?.setAttribute("aria-expanded", "false");
+  if (open) panel.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 $("addTask").addEventListener("click", () => {
   const title = $("taskTitle").value.trim(); if (!title) { status("Write a task first."); return; }
