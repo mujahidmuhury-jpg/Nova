@@ -14,6 +14,9 @@ This roadmap separates browser capabilities from features that require Android p
 - Workspace JSON backup export and manual import/merge across devices.
 - Existing browser speech-to-text dictation and spoken replies.
 
+### Available limited integrations
+- Specific public URL reading (web pages and PDFs) through Firebase URL Context; NOVA displays retrieved URLs as source links. Retrieved content counts toward model input tokens. This is not general Google Search.
+
 ### Experimental preview integration
 - Live two-way voice using Firebase AI Logic Live API (gemini-3.1-flash-live-preview).
 - Optional camera preview that sends discrete JPEG frames to the active Live session at approximately 1 FPS. This is not a normal high-frame-rate video call.
@@ -21,7 +24,6 @@ This roadmap separates browser capabilities from features that require Android p
 
 ### Not yet implemented
 - Cloud account sign-in and cross-device sync.
-- Specific public URL reading (web pages and PDFs) through Firebase URL Context is available; NOVA displays the retrieved URLs as source links. Retrieved content counts toward model input tokens.
 - General Google Search grounding and automatic web discovery remain deferred because they can create additional usage charges; do not enable without a cost decision.
 - Calendar integration, reliable background reminders, browser automation, full Office/PDF file editing, general-purpose agent tool execution, and cloud-backed memory.
 - Android features still require installation, Firebase Console setup, and real-device permission/testing.
