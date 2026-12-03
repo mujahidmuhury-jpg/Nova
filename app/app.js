@@ -704,4 +704,4 @@ approvePlanButton.addEventListener("click", () => {
     pendingAgentPlan = null; approvePlanButton.hidden = true;
   } catch (error) { plannerStatus.textContent = "Could not save the plan: " + errorDetails(error); }
 });
-\nconnectAI();
+connectAI();
