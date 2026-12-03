@@ -21,6 +21,7 @@ let attachedText = "";
 let attachedName = "";
 let attachedMediaPart = null;
 let attachedMediaName = "";
+let thinkHarderMode = false;
 let speechEnabled = true;
 let recognition = null;
 let firebaseReady = false;
@@ -376,7 +377,8 @@ async function sendMessage() {
   const reply = addMessage("ai", "");
   try {
     const workspaceContext = getWorkspaceContext();
-    const modelInput = workspaceContext ? workspaceContext + "\n\nUser message:\n" + userMessage : userMessage;
+    const baseInput = workspaceContext ? workspaceContext + "\n\nUser message:\n" + userMessage : userMessage;
+    const modelInput = thinkHarderMode ? "Please reason carefully, check assumptions, and provide a thorough, accurate answer.\n\n" + baseInput : baseInput;
     const result = await chatSession.sendMessageStream(mediaPart ? [modelInput, mediaPart] : modelInput);
     let streamedAnswer = "";
     for await (const chunk of result.stream) {
@@ -577,6 +579,46 @@ function openNOVA() {
   drawerScrim.hidden = false; menuToggle.setAttribute("aria-expanded", "true");
 }
 menuToggle.addEventListener("click", () => novaDrawer.classList.contains("open") ? closeNOVA() : openNOVA());
+
+$("drawerSearch")?.addEventListener("click", () => {
+  closeNOVA();
+  $("historyPanel").classList.add("open");
+  $("historyToggle").setAttribute("aria-expanded", "true");
+  $("historySearch").focus();
+});
+$("drawerImages")?.addEventListener("click", () => {
+  closeNOVA();
+  $("mediaInput").click();
+});
+$("drawerLibrary")?.addEventListener("click", () => {
+  closeNOVA();
+  showNotice("Library is not connected to cloud storage yet. Files you attach are used for the current chat only; workspace notes and files remain on this device.");
+});
+$("drawerCustomize")?.addEventListener("click", () => {
+  closeNOVA();
+  showNotice("NOVA currently keeps its original animated deep-space theme. Additional appearance controls are not connected yet.");
+});
+$("drawerRemote")?.addEventListener("click", () => {
+  closeNOVA();
+  showNotice("Remote device control is not available yet. NOVA will not claim to control another phone or computer until a secure device connection is implemented.");
+});
+$("cameraAttach")?.addEventListener("click", () => {
+  closeAttachMenu();
+  const mediaInput = $("mediaInput");
+  mediaInput.setAttribute("capture", "environment");
+  mediaInput.click();
+});
+$("pluginsAttach")?.addEventListener("click", () => {
+  closeAttachMenu();
+  showNotice("No external plugins are connected to this NOVA build yet. Plugin actions are shown here as a planned integration, not an active service.");
+});
+$("thinkHarder")?.addEventListener("click", () => {
+  thinkHarderMode = !thinkHarderMode;
+  $("thinkHarder").setAttribute("aria-pressed", String(thinkHarderMode));
+  closeAttachMenu();
+  showNotice(thinkHarderMode ? "Think harder is on for the next messages. NOVA will be asked to reason more carefully." : "Think harder is off.");
+});
+
 $("menuClose").addEventListener("click", () => closeNOVA(true));
 drawerScrim.addEventListener("click", () => closeNOVA());
 document.addEventListener("keydown", event => { if (event.key === "Escape") closeNOVA(); });
@@ -657,12 +699,12 @@ $("mediaInput").addEventListener("change", async event => {
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
-    attachedMediaPart = { type: "inlineData", inlineData: { data, mimeType: file.type } };
+    attachedMediaPart = { inlineData: { data, mimeType: file.type } };
     attachedMediaName = file.name;
     updateAttachmentLabel();
   } catch (error) {
     showNotice("The selected media could not be read: " + errorDetails(error));
-  } finally { event.target.value = ""; }
+  } finally { event.target.value = ""; event.target.removeAttribute("capture"); }
 });
 document.querySelectorAll("[data-prompt]").forEach(button => button.addEventListener("click", () => {
   input.value = button.dataset.prompt;
