@@ -38,6 +38,7 @@ jobs:
           grep -q 'sendMessageStream' app/app.js
           grep -q 'urlContext' app/app.js
           grep -q 'urlContextMetadata' app/app.js
+          grep -q 'history: toGeminiHistory(activeConversation().messages)' app/app.js
           grep -q 'historySearch' app/index.html
           grep -q 'mergeBackupRecords' app/workspace.js
           grep -q 'workspaceImportFile' app/index.html
