@@ -18,6 +18,8 @@ let videoFrameTimer = null;
 let videoFrameSending = false;
 let attachedText = "";
 let attachedName = "";
+let attachedMediaPart = null;
+let attachedMediaName = "";
 let speechEnabled = true;
 let recognition = null;
 let firebaseReady = false;
@@ -312,25 +314,26 @@ Do not invent the creator's location, address, personal identifiers, or biograph
 
 async function sendMessage() {
   const message = input.value.trim();
-  if (!message && !attachedText) return;
-  const full = attachedText ? message + "\n\nAttached file (" + attachedName + "):\n" + attachedText : message;
-  addMessage("user", full);
-  input.value = "";
-  input.style.height = "auto";
-  attachedText = "";
-  attachedName = "";
-  $("fileName").textContent = "";
+  if (!message && !attachedText && !attachedMediaPart) return;
   if (!firebaseReady || !chatSession) {
-    addMessage("ai", "NOVA is not connected yet. Please check the connection notice above and refresh after the setup issue is fixed.");
+    showNotice("NOVA is not connected yet. Check the connection notice above before sending.");
     return;
   }
+  const textBody = attachedText ? message + "\n\nAttached file (" + attachedName + "):\n" + attachedText : message;
+  const displayText = textBody + (attachedMediaPart ? "\n[Media attached: " + attachedMediaName + "]" : "");
+  const mediaPart = attachedMediaPart;
+  addMessage("user", displayText || "Please analyze the attached media.");
+  input.value = "";
+  input.style.height = "auto";
+  attachedText = ""; attachedName = ""; attachedMediaPart = null; attachedMediaName = "";
+  updateAttachmentLabel();
   $("send").disabled = true;
   $("typing").hidden = false;
   const reply = addMessage("ai", "");
   try {
     const workspaceContext = getWorkspaceContext();
-    const modelInput = workspaceContext ? workspaceContext + "\n\nUser message:\n" + full : full;
-    const result = await chatSession.sendMessage(modelInput);
+    const modelInput = workspaceContext ? workspaceContext + "\n\nUser message:\n" + displayText : displayText;
+    const result = await chatSession.sendMessage(mediaPart ? [modelInput, mediaPart] : modelInput);
     const answer = result.response.text() || "I couldn't generate a text response.";
     reply.textContent = answer;
     saveConversationMessage("model", answer);
@@ -461,18 +464,51 @@ if (speakToggleButton) speakToggleButton.addEventListener("click", () => {
   speakToggleButton.textContent = speechEnabled ? "🔊 Voice" : "🔇 Voice";
   if (!speechEnabled && "speechSynthesis" in window) speechSynthesis.cancel();
 });
+function updateAttachmentLabel() {
+  $("fileName").textContent = [attachedName, attachedMediaName].filter(Boolean).join(" + ");
+}
 $("attach").addEventListener("click", () => $("fileInput").click());
 $("fileInput").addEventListener("change", async event => {
   const file = event.target.files?.[0];
   if (!file) return;
   if (file.size > 500000) {
-    addMessage("ai", "Please choose a text file smaller than 500 KB.");
+    showNotice("Please choose a text file smaller than 500 KB.");
     event.target.value = "";
     return;
   }
   attachedText = await file.text();
   attachedName = file.name;
-  $("fileName").textContent = file.name;
+  updateAttachmentLabel();
+  event.target.value = "";
+});
+$("mediaAttach").addEventListener("click", () => $("mediaInput").click());
+$("mediaInput").addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const supported = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"];
+  if (!supported.includes(file.type)) {
+    showNotice("Choose a JPG, PNG, WebP, MP4, or WebM file.");
+    event.target.value = "";
+    return;
+  }
+  if (file.size > 12000000) {
+    showNotice("Choose an image or video smaller than 12 MB to stay within the model request limit.");
+    event.target.value = "";
+    return;
+  }
+  try {
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    attachedMediaPart = { type: "inlineData", inlineData: { data, mimeType: file.type } };
+    attachedMediaName = file.name;
+    updateAttachmentLabel();
+  } catch (error) {
+    showNotice("The selected media could not be read: " + errorDetails(error));
+  } finally { event.target.value = ""; }
 });
 document.querySelectorAll("[data-prompt]").forEach(button => button.addEventListener("click", () => {
   input.value = button.dataset.prompt;
