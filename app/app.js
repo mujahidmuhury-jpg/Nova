@@ -13,6 +13,9 @@ let aiInstance = null;
 let liveModelInstance = null;
 let liveSession = null;
 let liveController = null;
+let cameraStream = null;
+let videoFrameTimer = null;
+let videoFrameSending = false;
 let attachedText = "";
 let attachedName = "";
 let speechEnabled = true;
@@ -276,11 +279,17 @@ async function connectAI() {
     if (!appCheckToken?.token) throw new Error("Firebase App Check did not return a token. Check the reCAPTCHA Enterprise site key and registered domain.");
     const ai = getAI(app, { backend: new GoogleAIBackend() });
     aiInstance = ai;
-    // Firebase AI Logic Live API is a public preview; this free-tier model enables two-way audio.
-    liveModelInstance = getLiveGenerativeModel(ai, {
-      model: "gemini-3.1-flash-live-preview",
-      generationConfig: { responseModalities: [ResponseModality.AUDIO] }
-    });
+    // Keep standard text chat available even if the experimental Live API is unavailable.
+    try {
+      liveModelInstance = getLiveGenerativeModel(ai, {
+        model: "gemini-3.1-flash-live-preview",
+        systemInstruction: "You are NOVA, Mujahid's multilingual personal AI assistant. Speak naturally in the language the user speaks. Be concise, helpful, and honest. You can hear the user and, when the camera is enabled, analyze the visible scene. Do not claim to control the phone or other apps.",
+        generationConfig: { responseModalities: [ResponseModality.AUDIO] }
+      });
+    } catch (liveError) {
+      liveModelInstance = null;
+      console.warn("NOVA Live Voice preview is unavailable:", liveError);
+    }
     modelInstance = getGenerativeModel(ai, {
       model: "gemini-4-hydrogen",
       systemInstruction: `You are NOVA (Nova AI), a multilingual personal AI agent and assistant created by Mujahid.
@@ -337,9 +346,64 @@ async function sendMessage() {
   }
 }
 
+async function stopLiveCamera() {
+  if (videoFrameTimer) window.clearInterval(videoFrameTimer);
+  videoFrameTimer = null; videoFrameSending = false;
+  if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+  cameraStream = null;
+  const video = $("livePreview"); if (video) video.srcObject = null;
+  $("liveVisionPanel")?.classList.remove("open");
+  const button = $("liveCamera"); if (button) { button.textContent = "📷"; button.setAttribute("aria-label", "Start live camera analysis"); }
+  const status = $("liveVisionStatus"); if (status) status.textContent = "Camera is off. Video frames are sent only while this preview is active.";
+}
+async function sendLiveVideoFrame() {
+  if (!liveSession || !cameraStream || videoFrameSending) return;
+  const video = $("livePreview");
+  if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+  videoFrameSending = true;
+  try {
+    const scale = Math.min(768 / video.videoWidth, 768 / video.videoHeight, 1);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.72));
+    if (!blob || !liveSession) return;
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror = reject; reader.readAsDataURL(blob);
+    });
+    if (data) await liveSession.sendVideoRealtime({ mimeType: "image/jpeg", data });
+    $("liveVisionStatus").textContent = "Live camera frames are being sent to NOVA at about 1 frame per second.";
+  } catch (error) {
+    $("liveVisionStatus").textContent = "Camera frame sending stopped: " + errorDetails(error);
+    await stopLiveCamera();
+  } finally { videoFrameSending = false; }
+}
+async function toggleLiveCamera() {
+  const button = $("liveCamera");
+  if (cameraStream) { await stopLiveCamera(); return; }
+  if (!liveSession || !liveController) { showNotice("Start Live Voice first. Live camera analysis uses the same active, microphone-enabled session."); return; }
+  if (!navigator.mediaDevices?.getUserMedia) { showNotice("This browser does not support camera access."); return; }
+  button.disabled = true;
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 768 }, height: { ideal: 768 } }, audio: false });
+    const video = $("livePreview"); video.srcObject = cameraStream; await video.play();
+    $("liveVisionPanel").classList.add("open");
+    button.textContent = "■"; button.setAttribute("aria-label", "Stop live camera analysis");
+    $("liveVisionStatus").textContent = "Camera is on. Frames are sent to NOVA at about 1 FPS while Live Voice remains active.";
+    await sendLiveVideoFrame(); videoFrameTimer = window.setInterval(sendLiveVideoFrame, 1000);
+  } catch (error) {
+    await stopLiveCamera();
+    showNotice("Camera could not start: " + errorDetails(error) + " Check camera permission and try again.");
+  } finally { button.disabled = false; }
+}
+$("liveCamera").addEventListener("click", toggleLiveCamera);
 async function toggleLiveVoice() {
   const button = $("liveVoice");
   if (liveController) {
+    await stopLiveCamera();
     button.disabled = true;
     try { await liveController.stop(); await liveSession?.close?.(); }
     catch (error) { console.warn("NOVA live voice stop warning:", error); }
@@ -364,7 +428,11 @@ async function toggleLiveVoice() {
 }
 $("liveVoice").addEventListener("click", toggleLiveVoice);
 window.addEventListener("pagehide", () => {
-  try { liveController?.stop(); liveSession?.close?.(); } catch (_) {}
+  try {
+    if (videoFrameTimer) window.clearInterval(videoFrameTimer);
+    cameraStream?.getTracks().forEach(track => track.stop());
+    liveController?.stop(); liveSession?.close?.();
+  } catch (_) {}
 });
 $("send").addEventListener("click", sendMessage);
 input.addEventListener("keydown", event => {

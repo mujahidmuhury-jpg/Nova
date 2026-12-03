@@ -2,6 +2,27 @@
 
 This roadmap separates browser capabilities from features that require Android permissions, cloud services, or physical hardware. A feature is not considered complete merely because it appears in the interface; it must be implemented, tested, and described honestly.
 
+## Implementation status (2026-12-03)
+
+### Available in the browser app
+- Multilingual Gemini text chat.
+- Separate local chat history: new chat, restore, delete, export.
+- Local workspace: user-managed tasks, notes, and saved memory; saved memory/open tasks are included as private context in later chat requests.
+- Browser notifications for reminders while the page remains open.
+- Text file import, edit, and download (up to 500 KB).
+- Existing browser speech-to-text dictation and spoken replies.
+
+### Experimental preview integration
+- Live two-way voice using Firebase AI Logic Live API (gemini-3.1-flash-live-preview).
+- Optional camera preview that sends discrete JPEG frames to the active Live session at approximately 1 FPS. This is not a normal high-frame-rate video call.
+- Both Live API features are Public Preview, require user-granted microphone/camera permission, and must be tested in a real supported browser.
+
+### Not yet implemented
+- Cloud account sign-in and cross-device sync.
+- Google Search grounding, external web research, and source rendering. This is deliberately deferred: Google Search grounding is not available on the Gemini 4 Hydrogen free tier; paid-tier usage can incur charges after its included allowance. Do not enable it without a cost decision.
+- Calendar integration, reliable background reminders, browser automation, full Office/PDF file editing, general-purpose agent tool execution, and cloud-backed memory.
+- Android features still require installation, Firebase Console setup, and real-device permission/testing.
+- Robotics and server-connected multi-device autonomy remain future hardware/server projects.
 ## Web foundation
 1. Multilingual text conversation and language auto-detection.
 2. Live, low-latency two-way voice conversation (not only speech-to-text and text-to-speech).
