@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
-import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-ai.js";
+import { getAI, getGenerativeModel, getLiveGenerativeModel, GoogleAIBackend, ResponseModality, startAudioConversation } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-ai.js";
 import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
@@ -9,6 +9,10 @@ const input = $("prompt");
 let chatSession = null;
 let modelInstance = null;
 let appCheckInstance = null;
+let aiInstance = null;
+let liveModelInstance = null;
+let liveSession = null;
+let liveController = null;
 let attachedText = "";
 let attachedName = "";
 let speechEnabled = true;
@@ -271,6 +275,12 @@ async function connectAI() {
     const appCheckToken = await getToken(appCheckInstance);
     if (!appCheckToken?.token) throw new Error("Firebase App Check did not return a token. Check the reCAPTCHA Enterprise site key and registered domain.");
     const ai = getAI(app, { backend: new GoogleAIBackend() });
+    aiInstance = ai;
+    // Firebase AI Logic Live API is a public preview; this free-tier model enables two-way audio.
+    liveModelInstance = getLiveGenerativeModel(ai, {
+      model: "gemini-3.1-flash-live-preview",
+      generationConfig: { responseModalities: [ResponseModality.AUDIO] }
+    });
     modelInstance = getGenerativeModel(ai, {
       model: "gemini-4-hydrogen",
       systemInstruction: `You are NOVA (Nova AI), a multilingual personal AI agent and assistant created by Mujahid.
@@ -327,6 +337,35 @@ async function sendMessage() {
   }
 }
 
+async function toggleLiveVoice() {
+  const button = $("liveVoice");
+  if (liveController) {
+    button.disabled = true;
+    try { await liveController.stop(); await liveSession?.close?.(); }
+    catch (error) { console.warn("NOVA live voice stop warning:", error); }
+    liveController = null; liveSession = null;
+    button.textContent = "◎"; button.setAttribute("aria-label", "Start live voice conversation");
+    button.disabled = false; setConnection("SECURE AI READY", "ready"); return;
+  }
+  if (!firebaseReady || !liveModelInstance) { showNotice("NOVA must finish connecting before Live Voice can start."); return; }
+  button.disabled = true; setConnection("STARTING LIVE VOICE");
+  try {
+    liveSession = await liveModelInstance.connect();
+    // Must run from this click so the browser can request microphone access and start audio playback.
+    liveController = await startAudioConversation(liveSession);
+    button.textContent = "■"; button.setAttribute("aria-label", "Stop live voice conversation");
+    setConnection("LIVE VOICE ACTIVE", "ready");
+  } catch (error) {
+    try { await liveSession?.close?.(); } catch (_) {}
+    liveController = null; liveSession = null;
+    setConnection("LIVE VOICE UNAVAILABLE", "error");
+    showNotice("Live Voice could not start: " + errorDetails(error) + " Check microphone permission, browser support, Firebase App Check, and try again.");
+  } finally { button.disabled = false; }
+}
+$("liveVoice").addEventListener("click", toggleLiveVoice);
+window.addEventListener("pagehide", () => {
+  try { liveController?.stop(); liveSession?.close?.(); } catch (_) {}
+});
 $("send").addEventListener("click", sendMessage);
 input.addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); }

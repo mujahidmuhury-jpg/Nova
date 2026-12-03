@@ -29,4 +29,6 @@ jobs:
           grep -q 'nova.workspace.v1' app/workspace.js
           grep -q 'historyPanel' app/index.html
           grep -q 'nova.chat.history.v1' app/app.js
+          grep -q 'getLiveGenerativeModel' app/app.js
+          grep -q 'id="liveVoice"' app/index.html
           grep -q 'window.location.href="./app/"' index.html
