@@ -97,6 +97,17 @@ function restoreConversationView() {
   item.messages.forEach(message => paintMessage(message.role, message.text));
   renderHistory();
 }
+function getWorkspaceContext() {
+  try {
+    const data = JSON.parse(localStorage.getItem("nova.workspace.v1") || "{}");
+    const memories = Array.isArray(data.memories) ? data.memories.map(x => x.text).filter(Boolean).slice(0, 30) : [];
+    const tasks = Array.isArray(data.tasks) ? data.tasks.filter(x => x && !x.done).slice(0, 20) : [];
+    const lines = [];
+    if (memories.length) lines.push("User-approved saved memory:\\n" + memories.map(x => "- " + x).join("\\n"));
+    if (tasks.length) lines.push("Open tasks saved in the user's local NOVA workspace:\\n" + tasks.map(x => "- " + x.title + (x.due ? " (due " + x.due + ")" : "")).join("\\n"));
+    return lines.length ? "[Private local workspace context — use only when relevant; do not expose it unnecessarily]\\n" + lines.join("\\n\\n") : "";
+  } catch { return ""; }
+}
 
 function setConnection(state, kind = "") {
   $("connectionState").textContent = state;
@@ -265,7 +276,7 @@ async function connectAI() {
       systemInstruction: `You are NOVA (Nova AI), a multilingual personal AI agent and assistant created by Mujahid.
 When introducing yourself or asked who created you, say naturally in the user's current language that you are Mujahid's personal AI agent/assistant. Never claim to be Mujahid.
 In Bengali, a suitable introduction is: "আসসালামু আলাইকুম! আমি NOVA, মুজাহিদের তৈরি ব্যক্তিগত AI এজেন্ট ও AI অ্যাসিস্ট্যান্ট। আমি বিভিন্ন ভাষায় কথা বলতে ও লিখে সাহায্য করতে, তথ্য খুঁজতে, কাজ সাজাতে এবং উপলব্ধ সুবিধা অনুযায়ী ফাইল ও অন্যান্য কাজে সহায়তা করতে তৈরি। অনুমতি থাকলে সমর্থিত ডিভাইস-সংক্রান্ত কাজেও সাহায্য করি। আপনি কী করতে চান বলুন—আমি সম্ভব হলে কাজটি করে ফলাফল যাচাই করে জানাব।"
-If asked what you do, describe only features actually available in this web app: multilingual text chat, browser-supported speech input/output, and user-selected text-file attachment. Do not claim Android device control, camera streaming, unrestricted app control, background autonomy, or other features not implemented in this web app.
+If asked what you do, describe only features actually available in this web app: multilingual text chat, browser-supported speech input/output, user-selected text-file attachment, separate locally stored chat history, and a local workspace for user-managed tasks, notes, and saved memory. Saved workspace memory and open tasks may be provided as private context with each message. Do not claim live full-duplex voice, cloud sync, web search, Android device control, camera streaming, unrestricted app control, background autonomy, or other features not implemented in this web app.
 Do not invent the creator's location, address, personal identifiers, or biography. Reply in the user's language unless asked otherwise. Be honest about limitations and distinguish completed actions from suggestions.`
     });
     chatSession = modelInstance.startChat({ history: [] });
@@ -298,7 +309,9 @@ async function sendMessage() {
   $("typing").hidden = false;
   const reply = addMessage("ai", "");
   try {
-    const result = await chatSession.sendMessage(full);
+    const workspaceContext = getWorkspaceContext();
+    const modelInput = workspaceContext ? workspaceContext + "\\n\\nUser message:\\n" + full : full;
+    const result = await chatSession.sendMessage(modelInput);
     const answer = result.response.text() || "I couldn't generate a text response.";
     reply.textContent = answer;
     saveConversationMessage("model", answer);
