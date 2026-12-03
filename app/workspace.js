@@ -100,7 +100,7 @@ $("workspaceImportFile").addEventListener("change", async event => {
 $("exportWorkspace").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...data }, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob), link = document.createElement("a");
-  link.href = url; link.download = "nova-workspace-backup.json"; link.click(); URL.revokeObjectURL(url);
+  link.href = url; link.download = "nova-workspace-backup.json"; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   status("Workspace backup exported.");
 });
 $("openWorkspaceFile").addEventListener("click", () => $("workspaceFileInput").click());
@@ -128,7 +128,8 @@ function checkReminders() {
   const now = Date.now(); let changed = false;
   for (const task of data.tasks) {
     if (!task.done && task.due && !task.notified && new Date(task.due).getTime() <= now) {
-      new Notification("NOVA reminder", { body: task.title });
+      try { new Notification("NOVA reminder", { body: task.title }); }
+      catch { status("Reminder due: " + task.title); }
       task.notified = true; changed = true;
     }
   }
