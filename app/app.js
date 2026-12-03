@@ -1,43 +1,284 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
 import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-ai.js";
 import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";
 
-const $=id=>document.getElementById(id), chatEl=$("chat"), input=$("prompt");
-let chatSession=null,modelInstance=null,appCheckInstance=null,attachedText="",attachedName="",speechEnabled=true,recognition=null;
+const $ = id => document.getElementById(id);
+const chatEl = $("chat");
+const input = $("prompt");
+let chatSession = null;
+let modelInstance = null;
+let appCheckInstance = null;
+let attachedText = "";
+let attachedName = "";
+let speechEnabled = true;
+let recognition = null;
+let firebaseReady = false;
 
-function configured(){return firebaseConfig.apiKey&&firebaseConfig.appId&&firebaseConfig.projectId&&!Object.values(firebaseConfig).some(v=>String(v).includes("REPLACE_WITH"))&&recaptchaSiteKey&&!recaptchaSiteKey.includes("REPLACE_WITH")}
-function addMessage(role,text){$("welcome").style.display="none";const node=document.createElement("article");node.className="msg "+(role==="user"?"user":"ai");const who=document.createElement("div");who.className="who";who.textContent=role==="user"?"YOU":"NOVA";const body=document.createElement("div");body.textContent=text;node.append(who,body);chatEl.append(node);node.scrollIntoView({behavior:"smooth",block:"end"});return body}
-function speak(text){if(!speechEnabled||!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=navigator.language||"en-US";speechSynthesis.speak(u)}
-async function connectAI(){
- if(!configured()){$("setupNotice").style.display="block";$("setupNotice").textContent="NOVA's Firebase Web settings or App Check site key are missing. The browser interface is ready, but AI is not connected yet.";return}
- try{
-  const app=initializeApp(firebaseConfig);
-  appCheckInstance=initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(recaptchaSiteKey),isTokenAutoRefreshEnabled:true});
-  const ai=getAI(app,{backend:new GoogleAIBackend()});
-  modelInstance=getGenerativeModel(ai,{model:"gemini-2.5-flash"});
-  chatSession=modelInstance.startChat({history:[]});
-  $("setupNotice").style.display="none";
- }catch(e){
-  $("setupNotice").style.display="block";
-  $("setupNotice").textContent="NOVA could not initialize Firebase AI or App Check. Check the Firebase configuration and registered reCAPTCHA Enterprise key.";
-  console.error("NOVA Firebase initialization failed:",e);
- }
+function setConnection(state, kind = "") {
+  $("connectionState").textContent = state;
+  $("connectionDot").className = "dot" + (kind ? " " + kind : "");
 }
-async function sendMessage(){
- const message=input.value.trim();if(!message&&!attachedText)return;
- const full=attachedText?message+"\n\nAttached file ("+attachedName+"):\n"+attachedText:message;
- addMessage("user",full);input.value="";input.style.height="auto";attachedText="";attachedName="";$("fileName").textContent="";
- if(!chatSession){addMessage("ai","NOVA's secure AI connection is not ready yet. Please refresh the page in a moment. If this continues, check the Firebase AI Logic and App Check setup.");return}
- $("send").disabled=true;$("typing").hidden=false;const reply=addMessage("ai","");
- try{const result=await chatSession.sendMessage(full);const answer=result.response.text()||"I couldn't generate a text response.";reply.textContent=answer;speak(answer)}
- catch(e){console.error("NOVA AI request failed:",e);reply.textContent="I couldn't reach the AI service. Check your internet connection and Firebase AI Logic / App Check settings, then try again."}
- finally{$("send").disabled=false;$("typing").hidden=true}
+function showNotice(message) {
+  const el = $("setupNotice");
+  el.textContent = message;
+  el.style.display = "block";
 }
-$("send").addEventListener("click",sendMessage);input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,150)+"px"});
-$("newChat").addEventListener("click",()=>{chatEl.replaceChildren();$("welcome").style.display="";if(modelInstance)chatSession=modelInstance.startChat({history:[]});else connectAI()});
-$("speakToggle").addEventListener("click",()=>{speechEnabled=!speechEnabled;$("speakToggle").textContent=speechEnabled?"🔊 Voice":"🔇 Voice";if(!speechEnabled&&"speechSynthesis"in window)speechSynthesis.cancel()});
-$("attach").addEventListener("click",()=>$("fileInput").click());$("fileInput").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>500000){addMessage("ai","Please choose a text file smaller than 500 KB.");e.target.value="";return}attachedText=await f.text();attachedName=f.name;$("fileName").textContent=f.name});
-document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{input.value=b.dataset.prompt;input.focus()}));
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){recognition=new SR();recognition.continuous=false;recognition.interimResults=false;recognition.lang=navigator.language||"en-US";recognition.onresult=e=>{input.value=(input.value+" "+e.results[0][0].transcript).trim();input.dispatchEvent(new Event("input"));input.focus()};recognition.onerror=()=>addMessage("ai","Speech recognition is unavailable. You can type your message instead.");$("mic").addEventListener("click",()=>{try{recognition.start()}catch(_){}})}else $("mic").addEventListener("click",()=>addMessage("ai","Speech recognition is not supported by this browser. Try Chrome or type your message."));
+function errorDetails(error) {
+  const code = error?.code ? String(error.code) : "";
+  const message = error?.message ? String(error.message) : String(error || "Unknown error");
+  return (code ? code + ": " : "") + message;
+}
+function configured() {
+  return Boolean(firebaseConfig.apiKey && firebaseConfig.appId && firebaseConfig.projectId &&
+    !Object.values(firebaseConfig).some(v => String(v).includes("REPLACE_WITH")) &&
+    recaptchaSiteKey && !recaptchaSiteKey.includes("REPLACE_WITH"));
+}
+function addMessage(role, text) {
+  $("welcome").style.display = "none";
+  const node = document.createElement("article");
+  node.className = "msg " + (role === "user" ? "user" : "ai");
+  const who = document.createElement("div");
+  who.className = "who";
+  who.textContent = role === "user" ? "YOU" : "NOVA";
+  const body = document.createElement("div");
+  body.textContent = text;
+  node.append(who, body);
+  chatEl.append(node);
+  node.scrollIntoView({ behavior: "smooth", block: "end" });
+  return body;
+}
+function speak(text) {
+  if (!speechEnabled || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = navigator.language || "en-US";
+  speechSynthesis.speak(utterance);
+}
+
+/* The same starfield, particle globe, and five animated orbit rings as the NOVA landing page. */
+const space = $("space");
+const sctx = space.getContext("2d");
+let W = 0, H = 0, stars = [];
+function resizeSpace() {
+  W = space.width = window.innerWidth;
+  H = space.height = window.innerHeight;
+  stars = [];
+  for (let i = 0; i < Math.min(220, W * H / 3500); i++) {
+    stars.push({ x: Math.random() * W, y: Math.random() * H, size: Math.random() * .8 + .15, alpha: Math.random() * .5 + .15, speed: Math.random() * .2 + .05 });
+  }
+}
+function drawSpace() {
+  sctx.clearRect(0, 0, W, H);
+  stars.forEach(s => {
+    s.alpha += (Math.random() - .5) * .01;
+    s.alpha = Math.max(.1, Math.min(.65, s.alpha));
+    sctx.beginPath();
+    sctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+    sctx.fillStyle = `rgba(190,220,255,${s.alpha})`;
+    sctx.fill();
+    s.y -= s.speed * .05;
+    if (s.y < 0) s.y = H;
+  });
+  requestAnimationFrame(drawSpace);
+}
+resizeSpace();
+drawSpace();
+window.addEventListener("resize", resizeSpace);
+
+const core = $("core");
+const ctx = core.getContext("2d");
+let CW = 0, CH = 0, radius = 0, particles = [], rings = [], rotation = 0;
+function resizeCore() {
+  const rect = core.getBoundingClientRect();
+  CW = core.width = Math.max(1, rect.width);
+  CH = core.height = Math.max(1, rect.height);
+  radius = Math.min(CW, CH) * .23;
+  createParticles();
+  createRings();
+}
+function createParticles() {
+  particles = [];
+  const count = window.innerWidth < 600 ? 900 : 1500;
+  for (let i = 0; i < count; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    const distance = radius * Math.cbrt(Math.random());
+    particles.push({ x: distance * Math.sin(phi) * Math.cos(theta), y: distance * Math.sin(phi) * Math.sin(theta), z: distance * Math.cos(phi), size: Math.random() * .65 + .18, tone: Math.random() });
+  }
+}
+function createRings() {
+  rings = [];
+  const data = [
+    { rx: 1.88, ry: .65, tilt: .55, speed: .004 },
+    { rx: 1.58, ry: .60, tilt: -.75, speed: -.003 },
+    { rx: 1.38, ry: .55, tilt: .90, speed: .0025 },
+    { rx: 1.20, ry: .50, tilt: -.55, speed: -.0045 },
+    { rx: 1.05, ry: .50, tilt: .25, speed: .0035 }
+  ];
+  data.forEach(r => rings.push({ rx: radius * r.rx, ry: radius * r.ry, tilt: r.tilt, angle: Math.random() * Math.PI, speed: r.speed }));
+}
+function drawCore() {
+  ctx.clearRect(0, 0, CW, CH);
+  const cx = CW / 2, cy = CH / 2;
+  rotation += .0018;
+  rings.forEach(r => {
+    r.angle += r.speed;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(r.angle);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r.rx, r.ry, r.tilt, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(100,160,255,.10)";
+    ctx.lineWidth = .7;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r.rx, r.ry, r.tilt, 0, Math.PI * 2);
+    const grad = ctx.createLinearGradient(-r.rx, 0, r.rx, 0);
+    grad.addColorStop(0, "rgba(0,225,255,0)");
+    grad.addColorStop(.35, "rgba(80,150,255,.28)");
+    grad.addColorStop(.50, "rgba(220,240,255,.5)");
+    grad.addColorStop(.70, "rgba(160,90,255,.28)");
+    grad.addColorStop(1, "rgba(0,225,255,0)");
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = .9;
+    ctx.stroke();
+    ctx.restore();
+  });
+  const sorted = particles.map(p => {
+    const x = p.x * Math.cos(rotation) - p.z * Math.sin(rotation);
+    const z = p.x * Math.sin(rotation) + p.z * Math.cos(rotation);
+    return { x, y: p.y, z, size: p.size, tone: p.tone };
+  }).sort((a, b) => a.z - b.z);
+  sorted.forEach(p => {
+    const perspective = 1 + p.z / (radius * 3);
+    const x = cx + p.x * perspective;
+    const y = cy + p.y * perspective;
+    const depth = (p.z + radius) / (radius * 2);
+    const alpha = .22 + depth * .48;
+    const hue = p.tone < .60 ? 190 : p.tone < .90 ? 215 : 260;
+    ctx.beginPath();
+    ctx.arc(x, y, p.size * perspective, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${hue},85%,72%,${alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawCore);
+}
+resizeCore();
+drawCore();
+window.addEventListener("resize", resizeCore);
+
+async function connectAI() {
+  setConnection("CONNECTING SECURE AI");
+  if (!configured()) {
+    setConnection("SETUP REQUIRED", "error");
+    showNotice("NOVA's Firebase Web settings or reCAPTCHA Enterprise site key are missing. Please check app/firebase-config.js.");
+    return;
+  }
+  try {
+    const app = initializeApp(firebaseConfig);
+    appCheckInstance = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
+      isTokenAutoRefreshEnabled: true
+    });
+    // Request a real App Check token now so configuration errors are detected before the first chat message.
+    const appCheckToken = await getToken(appCheckInstance);
+    if (!appCheckToken?.token) throw new Error("Firebase App Check did not return a token. Check the reCAPTCHA Enterprise site key and registered domain.");
+    const ai = getAI(app, { backend: new GoogleAIBackend() });
+    modelInstance = getGenerativeModel(ai, { model: "gemini-4-hydrogen" });
+    chatSession = modelInstance.startChat({ history: [] });
+    firebaseReady = true;
+    $("setupNotice").style.display = "none";
+    setConnection("SECURE AI READY", "ready");
+  } catch (error) {
+    firebaseReady = false;
+    setConnection("CONNECTION ERROR", "error");
+    showNotice("NOVA connection check failed — " + errorDetails(error) + " Check Firebase AI Logic, App Check registration, and the reCAPTCHA Enterprise site key.");
+    console.error("NOVA Firebase initialization failed:", error);
+  }
+}
+
+async function sendMessage() {
+  const message = input.value.trim();
+  if (!message && !attachedText) return;
+  const full = attachedText ? message + "\n\nAttached file (" + attachedName + "):\n" + attachedText : message;
+  addMessage("user", full);
+  input.value = "";
+  input.style.height = "auto";
+  attachedText = "";
+  attachedName = "";
+  $("fileName").textContent = "";
+  if (!firebaseReady || !chatSession) {
+    addMessage("ai", "NOVA is not connected yet. Please check the connection notice above and refresh after the setup issue is fixed.");
+    return;
+  }
+  $("send").disabled = true;
+  $("typing").hidden = false;
+  const reply = addMessage("ai", "");
+  try {
+    const result = await chatSession.sendMessage(full);
+    const answer = result.response.text() || "I couldn't generate a text response.";
+    reply.textContent = answer;
+    speak(answer);
+  } catch (error) {
+    const details = errorDetails(error);
+    reply.textContent = "The AI request failed — " + details;
+    console.error("NOVA AI request failed:", error);
+  } finally {
+    $("send").disabled = false;
+    $("typing").hidden = true;
+  }
+}
+
+$("send").addEventListener("click", sendMessage);
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); }
+});
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 140) + "px";
+});
+$("newChat").addEventListener("click", () => {
+  chatEl.replaceChildren();
+  $("welcome").style.display = "";
+  if (modelInstance) chatSession = modelInstance.startChat({ history: [] });
+});
+$("speakToggle").addEventListener("click", () => {
+  speechEnabled = !speechEnabled;
+  $("speakToggle").textContent = speechEnabled ? "🔊 Voice" : "🔇 Voice";
+  if (!speechEnabled && "speechSynthesis" in window) speechSynthesis.cancel();
+});
+$("attach").addEventListener("click", () => $("fileInput").click());
+$("fileInput").addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (file.size > 500000) {
+    addMessage("ai", "Please choose a text file smaller than 500 KB.");
+    event.target.value = "";
+    return;
+  }
+  attachedText = await file.text();
+  attachedName = file.name;
+  $("fileName").textContent = file.name;
+});
+document.querySelectorAll("[data-prompt]").forEach(button => button.addEventListener("click", () => {
+  input.value = button.dataset.prompt;
+  input.focus();
+}));
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.lang = navigator.language || "en-US";
+  recognition.onresult = event => {
+    input.value = (input.value + " " + event.results[0][0].transcript).trim();
+    input.dispatchEvent(new Event("input"));
+    input.focus();
+  };
+  recognition.onerror = () => addMessage("ai", "Speech recognition is unavailable. You can type your message instead.");
+  $("mic").addEventListener("click", () => { try { recognition.start(); } catch (_) {} });
+} else {
+  $("mic").addEventListener("click", () => addMessage("ai", "Speech recognition is not supported by this browser. Try Chrome or type your message."));
+}
 connectAI();
