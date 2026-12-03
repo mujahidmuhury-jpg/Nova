@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "NOVA AI",
+  "short_name": "NOVA",
+  "description": "NOVA — a multilingual personal AI workspace.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#02030a",
+  "theme_color": "#02030a",
+  "orientation": "any",
+  "icons": [
+    { "src": "./nova-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
