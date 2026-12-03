@@ -90,7 +90,8 @@ $("workspaceFileInput").addEventListener("change", async event => {
 });
 $("downloadWorkspaceFile").addEventListener("click", () => {
   const rawName = $("workspaceFileName").value.trim() || "nova-note.txt";
-  const fileName = rawName.replace(/[\\\\/:*?"<>|]/g, "_").slice(0, 100);
+  const invalidNameChars = '< >:"/|?*'.replace(" ", "") + String.fromCharCode(92);
+  const fileName = Array.from(rawName, char => invalidNameChars.includes(char) ? "_" : char).join("").slice(0, 100);
   const content = $("workspaceFileContent").value;
   const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob), link = document.createElement("a");
