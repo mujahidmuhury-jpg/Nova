@@ -145,3 +145,39 @@
 .overflow-menu[hidden]{display:none}
 .overflow-menu button{width:100%;min-height:42px;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e8f3ff;text-align:left;font:inherit;font-size:13px}
 .overflow-menu button:hover,.overflow-menu button:focus-visible{outline:none;border-color:rgba(106,171,255,.4);background:rgba(64,116,190,.2)}
+
+/* Refined ChatGPT-inspired navigation and attachment sheet, retaining NOVA space identity. */
+.nova-drawer{width:min(350px,82vw)!important;max-width:350px!important;background:linear-gradient(160deg,rgba(17,31,55,.99),rgba(7,11,23,.99))!important;backdrop-filter:blur(22px)}
+.drawer-nav{gap:5px!important;padding:14px 0!important}
+.drawer-link{min-height:47px!important;border:1px solid transparent!important;border-radius:13px!important;background:transparent!important;font-size:14px!important;font-weight:550!important;letter-spacing:.1px}
+.drawer-link:hover,.drawer-link:focus-visible,.drawer-link.selected{outline:none!important;border-color:#34527c!important;background:linear-gradient(100deg,rgba(39,70,111,.62),rgba(39,43,83,.58))!important}
+.drawer-icon{width:32px!important;height:32px!important;flex:0 0 32px!important;border-radius:10px!important;background:rgba(78,111,160,.2)!important;color:#e8f4ff!important}
+.drawer-icon svg,.menu-icon svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.drawer-section-label{padding:13px 10px 5px;border-top:1px solid rgba(143,170,210,.2);color:#8299b8;font-size:10px;letter-spacing:1.8px}
+.drawer-heading{padding-bottom:15px}
+.drawer-heading strong{font-size:18px;letter-spacing:1.5px}
+.drawer-heading small{font-size:11px}
+.drawer-close{width:38px;height:38px}
+.attach-menu{width:min(300px,calc(100vw - 34px));padding:9px;border-radius:22px;background:linear-gradient(150deg,rgba(42,48,64,.98),rgba(22,27,41,.98));border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px #000c;backdrop-filter:blur(22px)}
+.attach-menu-item{min-height:56px;gap:12px;padding:9px 10px;border:1px solid transparent;border-radius:15px;background:transparent}
+.attach-menu-item:hover,.attach-menu-item:focus-visible{outline:none;background:rgba(130,157,198,.14);border-color:rgba(164,194,235,.2)}
+.menu-icon{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:rgba(125,145,180,.18);font-size:18px}
+.menu-icon svg{width:21px;height:21px}
+.attach-menu-item strong{font-size:14px;font-weight:600}
+.attach-menu-item small{font-size:11px;color:#aabbd3}
+#pluginsAttach .menu-icon{background:rgba(105,91,177,.28);color:#d7caff}
+#thinkHarder .menu-icon{background:rgba(47,139,133,.25);color:#a7fff0}
+#thinkHarder[aria-pressed="true"]{background:rgba(65,132,126,.28);border-color:#5acdbd}
+.send{width:46px!important;height:46px!important;min-width:46px!important;flex:0 0 46px!important;border-radius:50%!important;padding:0!important;background:linear-gradient(145deg,#2788ff,#3157e8)!important;border:1px solid rgba(170,210,255,.55)!important;box-shadow:inset 0 1px #ffffff70,0 5px 18px #286df080,0 0 20px #347bff44!important}
+.send svg{width:22px!important;height:22px!important;stroke-width:2.25!important}
+.send:disabled{opacity:.55!important}
+#attachMenuToggle{width:40px;height:40px;flex-basis:40px;border-radius:50%}
+.tool{width:40px;height:40px;flex-basis:40px;border-radius:50%}
+#mic,#liveVoice,#videoCall{border:1px solid rgba(255,255,255,.24)}
+@media(max-width:420px){
+ .nova-drawer{width:min(350px,84vw)!important}
+ .drawer-link{min-height:45px!important;padding:8px 10px!important}
+ .tool{width:38px;height:38px;flex-basis:38px}
+ #attachMenuToggle{width:38px;height:38px;flex-basis:38px}
+ .send{width:44px!important;height:44px!important;min-width:44px!important;flex-basis:44px!important}
+}
