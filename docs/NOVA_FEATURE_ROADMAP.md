@@ -19,7 +19,8 @@ This roadmap separates browser capabilities from features that require Android p
 
 ### Not yet implemented
 - Cloud account sign-in and cross-device sync.
-- Google Search grounding, external web research, and source rendering. This is deliberately deferred: Google Search grounding is not available on the Gemini 4 Hydrogen free tier; paid-tier usage can incur charges after its included allowance. Do not enable it without a cost decision.
+- Specific public URL reading (web pages and PDFs) through Firebase URL Context is available; NOVA displays the retrieved URLs as source links. Retrieved content counts toward model input tokens.
+- General Google Search grounding and automatic web discovery remain deferred because they can create additional usage charges; do not enable without a cost decision.
 - Calendar integration, reliable background reminders, browser automation, full Office/PDF file editing, general-purpose agent tool execution, and cloud-backed memory.
 - Android features still require installation, Firebase Console setup, and real-device permission/testing.
 - Robotics and server-connected multi-device autonomy remain future hardware/server projects.
