@@ -31,4 +31,6 @@ jobs:
           grep -q 'nova.chat.history.v1' app/app.js
           grep -q 'getLiveGenerativeModel' app/app.js
           grep -q 'id="liveVoice"' app/index.html
+          grep -q 'sendVideoRealtime' app/app.js
+          grep -q 'id="liveCamera"' app/index.html
           grep -q 'window.location.href="./app/"' index.html
