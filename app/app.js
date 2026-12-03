@@ -71,18 +71,42 @@ function renderHistory() {
     row.append(open, del); list.append(row);
   });
 }
-function paintMessage(role, text) {
+function renderRetrievedUrls(body, urls) {
+  if (!Array.isArray(urls) || !urls.length) return;
+  const wrap = document.createElement("div"); wrap.className = "retrieved-sources";
+  const heading = document.createElement("strong"); heading.textContent = "Pages read"; wrap.append(heading);
+  urls.forEach(item => {
+    const raw = item?.retrievedUrl;
+    if (typeof raw !== "string") return;
+    const row = document.createElement("div");
+    try {
+      const url = new URL(raw);
+      const status = item.urlRetrievalStatus || "";
+      if (url.protocol === "https:") {
+        const link = document.createElement("a"); link.href = url.href; link.target = "_blank";
+        link.rel = "noopener noreferrer"; link.textContent = url.hostname + url.pathname.slice(0, 55);
+        row.append(link);
+      } else { row.textContent = "Unsupported URL protocol"; }
+      if (status && status !== "URL_RETRIEVAL_STATUS_SUCCESS") {
+        const note = document.createElement("small"); note.textContent = " — " + status.replaceAll("_", " ").toLowerCase(); row.append(note);
+      }
+    } catch { row.textContent = "Invalid retrieved URL"; }
+    wrap.append(row);
+  });
+  if (wrap.children.length > 1) body.parentElement.append(wrap);
+}
+function paintMessage(role, text, urls = []) {
   $("welcome").style.display = "none";
   const node = document.createElement("article"); node.className = "msg " + (role === "user" ? "user" : "ai");
   const who = document.createElement("div"); who.className = "who"; who.textContent = role === "user" ? "YOU" : "NOVA";
   const body = document.createElement("div"); body.textContent = text;
-  node.append(who, body); chatEl.append(node); return body;
+  node.append(who, body); chatEl.append(node); renderRetrievedUrls(body, urls); return body;
 }
 function openConversation(id) {
   const item = conversations.find(x => x.id === id); if (!item) return;
   activeConversationId = id; chatEl.replaceChildren();
   $("welcome").style.display = item.messages.length ? "none" : "";
-  item.messages.forEach(message => paintMessage(message.role, message.text));
+  item.messages.forEach(message => paintMessage(message.role, message.text, message.urls || []));
   if (modelInstance) chatSession = modelInstance.startChat({ history: toGeminiHistory(item.messages) });
   persistConversations(); renderHistory();
   $("historyPanel").classList.remove("open"); $("historyToggle").setAttribute("aria-expanded", "false");
@@ -92,10 +116,10 @@ function startNewConversation() {
   if (modelInstance) chatSession = modelInstance.startChat({ history: toGeminiHistory(activeConversation().messages) });
   renderHistory(); $("historyPanel").classList.remove("open"); $("historyToggle").setAttribute("aria-expanded", "false");
 }
-function saveConversationMessage(role, text) {
+function saveConversationMessage(role, text, urls = []) {
   if (!text) return;
   const item = activeConversation();
-  item.messages.push({ role: role === "user" ? "user" : "model", text, createdAt: Date.now() });
+  item.messages.push({ role: role === "user" ? "user" : "model", text, urls: Array.isArray(urls) ? urls : [], createdAt: Date.now() });
   item.messages = item.messages.slice(-80); item.updatedAt = Date.now();
   if (role === "user" && item.title === "New conversation") item.title = text.replace(/\s+/g, " ").slice(0, 48) || "Conversation";
   persistConversations(); renderHistory();
@@ -294,10 +318,11 @@ async function connectAI() {
     }
     modelInstance = getGenerativeModel(ai, {
       model: "gemini-4-hydrogen",
+      tools: [{ urlContext: {} }],
       systemInstruction: `You are NOVA (Nova AI), a multilingual personal AI agent and assistant created by Mujahid.
 When introducing yourself or asked who created you, say naturally in the user's current language that you are Mujahid's personal AI agent/assistant. Never claim to be Mujahid.
 In Bengali, a suitable introduction is: "আসসালামু আলাইকুম! আমি NOVA, মুজাহিদের তৈরি ব্যক্তিগত AI এজেন্ট ও AI অ্যাসিস্ট্যান্ট। আমি বিভিন্ন ভাষায় কথা বলতে ও লিখে সাহায্য করতে, তথ্য খুঁজতে, কাজ সাজাতে এবং উপলব্ধ সুবিধা অনুযায়ী ফাইল ও অন্যান্য কাজে সহায়তা করতে তৈরি। অনুমতি থাকলে সমর্থিত ডিভাইস-সংক্রান্ত কাজেও সাহায্য করি। আপনি কী করতে চান বলুন—আমি সম্ভব হলে কাজটি করে ফলাফল যাচাই করে জানাব।"
-If asked what you do, describe only features actually available in this web app: multilingual text chat, browser-supported speech input/output, user-selected text-file attachment, image and small video attachments for analysis, separate locally stored chat history, and a local workspace for user-managed tasks, notes, and saved memory. Saved workspace memory and open tasks may be provided as private context with each message. Live Voice and camera-frame analysis are experimental Firebase previews and require user permission. Do not claim cloud sync, web search, Android device control, unrestricted app control, background autonomy, or other features not implemented in this web app.
+If asked what you do, describe only features actually available in this web app: multilingual text chat, browser-supported speech input/output, text/image/video attachments for analysis, reading specific public web-page and PDF URLs supplied by the user, separate locally stored chat history, and a local workspace for user-managed tasks, notes, and saved memory. Saved workspace memory and open tasks may be provided as private context with each message. Live Voice and camera-frame analysis are experimental Firebase previews and require user permission. URL Context reads only specific public URLs the user supplies; it is not a general web search and does not support YouTube video URLs or pages requiring sign-in. Do not claim Google Search, cloud sync, Android device control, unrestricted app control, background autonomy, or other features not implemented in this web app.
 Do not invent the creator's location, address, personal identifiers, or biography. Reply in the user's language unless asked otherwise. Be honest about limitations and distinguish completed actions from suggestions.`
     });
     chatSession = modelInstance.startChat({ history: [] });
@@ -345,8 +370,10 @@ async function sendMessage() {
     }
     const finalResponse = await result.response;
     const answer = finalResponse.text() || streamedAnswer || "I couldn't generate a text response.";
+    const retrievedUrls = finalResponse.candidates?.[0]?.urlContextMetadata?.urlMetadata || [];
     reply.textContent = answer;
-    saveConversationMessage("model", answer);
+    renderRetrievedUrls(reply, retrievedUrls);
+    saveConversationMessage("model", answer, retrievedUrls);
     speak(answer);
   } catch (error) {
     const details = errorDetails(error);
