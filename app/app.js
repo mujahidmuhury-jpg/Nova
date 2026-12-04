@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js";
 import { getAI, getGenerativeModel, getLiveGenerativeModel, GoogleAIBackend, ResponseModality, startAudioConversation } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-ai.js";
 import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";
 import { parseAgentPlan } from "./agent-core.mjs";
@@ -313,13 +313,9 @@ async function connectAI() {
       provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
       isTokenAutoRefreshEnabled: true
     });
-    // Validate that the browser can obtain an attestation token before presenting NOVA as ready.
-    // This catches an incomplete/mismatched reCAPTCHA Enterprise key at startup instead of
-    // waiting for the user's first chat message to fail.
-    await getToken(appCheckInstance, true);
-    // The Firebase AI Logic SDK obtains and refreshes App Check tokens for requests.
-    // Do not block chat initialization on a separate preflight token request: let the first
-    // real request surface the precise App Check/backend error in the chat UI.
+    // Let Firebase AI Logic obtain the App Check token as part of the actual request.
+    // A separate forced token preflight can block the entire chat UI before a request is
+    // attempted; real request failures are handled and displayed in sendMessage().
     // Firebase AI Logic can require limited-use tokens when replay protection is enabled.
     // Enabling them is safe for production and keeps the client aligned with App Check
     // replay-protection enforcement in Firebase Console.
