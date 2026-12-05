@@ -11,5 +11,5 @@ export const firebaseConfig = {
   measurementId: "G-5TD2VM1CD2"
 };
 
-// Google Cloud Fraud Defense (reCAPTCHA Enterprise) site key registered in Firebase App Check.
-export const recaptchaSiteKey = "6Le-9T0uAAAAACkXRLc46dDq04AmQanlwzKuC-3V";
+// Must exactly match the reCAPTCHA Enterprise key ID registered for NOVA Web in Firebase App Check.
+export const recaptchaSiteKey = "6Le-9T0uAAAAACKXRLc46dDqO4AmQenIwzKuC-3V";
