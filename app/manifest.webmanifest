@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "NOVA AI",
-  "short_name": "NOVA",
-  "description": "NOVA — a multilingual personal AI workspace.",
+  "name": "XEVORIN AI",
+  "short_name": "XEVORIN",
+  "description": "XEVORIN — a multilingual personal AI workspace.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
