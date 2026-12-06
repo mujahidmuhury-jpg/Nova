@@ -1,9 +1,9 @@
-# NOVA Browser App setup
+# XEVORIN Browser App setup
 
 The browser interface is implemented here. To activate Gemini replies:
 
 1. Open https://console.firebase.google.com/ and select project **nova-34184**.
-2. In Project settings, add a **Web app** named **NOVA Web** and copy its Firebase web configuration.
+2. In Project settings, add a **Web app** named **XEVORIN Web** and copy its Firebase web configuration.
 3. Replace the placeholders in `firebase-config.js` with that Web app configuration.
 4. Open **AI Services → AI Logic**, click **Get started**, and enable the Gemini Developer API backend.
 5. Register the web app with Firebase App Check and configure the recommended reCAPTCHA Enterprise provider for the hosted domain.
