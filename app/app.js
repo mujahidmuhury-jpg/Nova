@@ -37,7 +37,7 @@ let conversations = loadConversations();
 let activeConversationId = conversations[0]?.id || "";
 function persistConversations() {
   try { localStorage.setItem(HISTORY_KEY, JSON.stringify(conversations)); }
-  catch (error) { showNotice("Chat history could not be saved in this browser. Export important chats and clear some browser storage."); console.warn("NOVA history storage failed:", error); }
+  catch (error) { showNotice("Chat history could not be saved in this browser. Export important chats and clear some browser storage."); console.warn("XEVORIN history storage failed:", error); }
 }
 function createConversationRecord() {
   const item = { id: makeId(), title: "New conversation", updatedAt: Date.now(), messages: [] };
@@ -111,7 +111,7 @@ function renderRetrievedUrls(body, urls) {
 function paintMessage(role, text, urls = []) {
   $("welcome").style.display = "none";
   const node = document.createElement("article"); node.className = "msg " + (role === "user" ? "user" : "ai");
-  const who = document.createElement("div"); who.className = "who"; who.textContent = role === "user" ? "YOU" : "NOVA";
+  const who = document.createElement("div"); who.className = "who"; who.textContent = role === "user" ? "YOU" : "XEVORIN";
   const body = document.createElement("div"); body.textContent = text;
   node.append(who, body); chatEl.append(node); renderRetrievedUrls(body, urls); return body;
 }
@@ -150,7 +150,7 @@ function getWorkspaceContext() {
     const tasks = Array.isArray(data.tasks) ? data.tasks.filter(x => x && !x.done).slice(0, 20) : [];
     const lines = [];
     if (memories.length) lines.push("User-approved saved memory:\n" + memories.map(x => "- " + x).join("\n"));
-    if (tasks.length) lines.push("Open tasks saved in the user's local NOVA workspace:\n" + tasks.map(x => "- " + x.title + (x.due ? " (due " + x.due + ")" : "")).join("\n"));
+    if (tasks.length) lines.push("Open tasks saved in the user's local XEVORIN workspace:\n" + tasks.map(x => "- " + x.title + (x.due ? " (due " + x.due + ")" : "")).join("\n"));
     return lines.length ? "[Private local workspace context — use only when relevant; do not expose it unnecessarily]\n" + lines.join("\n\n") : "";
   } catch { return ""; }
 }
@@ -188,7 +188,7 @@ function speak(text) {
   speechSynthesis.speak(utterance);
 }
 
-/* The same starfield, particle globe, and five animated orbit rings as the NOVA landing page. */
+/* The same starfield, particle globe, and five animated orbit rings as the XEVORIN landing page. */
 const space = $("space");
 const sctx = space.getContext("2d");
 let W = 0, H = 0, stars = [];
@@ -304,7 +304,7 @@ async function connectAI() {
   setConnection("CONNECTING SECURE AI");
   if (!configured()) {
     setConnection("SETUP REQUIRED", "error");
-    showNotice("NOVA's Firebase Web settings or reCAPTCHA Enterprise site key are missing. Please check app/firebase-config.js.");
+    showNotice("XEVORIN's Firebase Web settings or reCAPTCHA Enterprise site key are missing. Please check app/firebase-config.js.");
     return;
   }
   try {
@@ -328,19 +328,19 @@ async function connectAI() {
     try {
       liveModelInstance = getLiveGenerativeModel(ai, {
         model: "gemini-3.1-flash-live-preview",
-        systemInstruction: "You are NOVA, Mujahid's multilingual personal AI assistant. Speak naturally in the language the user speaks. Be concise, helpful, and honest. You can hear the user and, when the camera is enabled, analyze the visible scene. Do not claim to control the phone or other apps.",
+        systemInstruction: "You are XEVORIN, Mujahid's multilingual personal AI assistant. Speak naturally in the language the user speaks. Be concise, helpful, and honest. You can hear the user and, when the camera is enabled, analyze the visible scene. Do not claim to control the phone or other apps.",
         generationConfig: { responseModalities: [ResponseModality.AUDIO] }
       });
     } catch (liveError) {
       liveModelInstance = null;
-      console.warn("NOVA Live Voice preview is unavailable:", liveError);
+      console.warn("XEVORIN Live Voice preview is unavailable:", liveError);
     }
     modelInstance = getGenerativeModel(ai, {
       model: "gemini-4-hydrogen",
       tools: [{ urlContext: {} }],
-      systemInstruction: `You are NOVA (Nova AI), a multilingual personal AI agent and assistant created by Mujahid.
+      systemInstruction: `You are XEVORIN (Nova AI), a multilingual personal AI agent and assistant created by Mujahid.
 When introducing yourself or asked who created you, say naturally in the user's current language that you are Mujahid's personal AI agent/assistant. Never claim to be Mujahid.
-In Bengali, a suitable introduction is: "আসসালামু আলাইকুম! আমি NOVA, মুজাহিদের তৈরি ব্যক্তিগত AI এজেন্ট ও AI অ্যাসিস্ট্যান্ট। আমি বিভিন্ন ভাষায় কথা বলতে ও লিখে সাহায্য করতে, আপনার দেওয়া পাবলিক ওয়েবপেজ/PDF পড়তে, কাজ সাজাতে এবং উপলব্ধ সুবিধা অনুযায়ী ফাইল ও অন্যান্য কাজে সহায়তা করতে তৈরি। অনুমতি থাকলে সমর্থিত ডিভাইস-সংক্রান্ত কাজেও সাহায্য করি। আপনি কী করতে চান বলুন—আমি সম্ভব হলে কাজটি করে ফলাফল যাচাই করে জানাব।"
+In Bengali, a suitable introduction is: "আসসালামু আলাইকুম! আমি XEVORIN, মুজাহিদের তৈরি ব্যক্তিগত AI এজেন্ট ও AI অ্যাসিস্ট্যান্ট। আমি বিভিন্ন ভাষায় কথা বলতে ও লিখে সাহায্য করতে, আপনার দেওয়া পাবলিক ওয়েবপেজ/PDF পড়তে, কাজ সাজাতে এবং উপলব্ধ সুবিধা অনুযায়ী ফাইল ও অন্যান্য কাজে সহায়তা করতে তৈরি। অনুমতি থাকলে সমর্থিত ডিভাইস-সংক্রান্ত কাজেও সাহায্য করি। আপনি কী করতে চান বলুন—আমি সম্ভব হলে কাজটি করে ফলাফল যাচাই করে জানাব।"
 If asked what you do, describe only features actually available in this web app: multilingual text chat, browser-supported speech input/output, text/image/video attachments for analysis, reading specific public web-page and PDF URLs supplied by the user, separate locally stored chat history, and a local workspace for user-managed tasks, notes, and saved memory. Saved workspace memory and open tasks may be provided as private context with each message. Live Voice and camera-frame analysis are experimental Firebase previews and require user permission. URL Context reads only specific public URLs the user supplies; it is not a general web search and does not support YouTube video URLs or pages requiring sign-in. Do not claim Google Search, cloud sync, Android device control, unrestricted app control, background autonomy, or other features not implemented in this web app.
 Do not invent the creator's location, address, personal identifiers, or biography. Reply in the user's language unless asked otherwise. Be honest about limitations and distinguish completed actions from suggestions.`
     });
@@ -353,8 +353,8 @@ Do not invent the creator's location, address, personal identifiers, or biograph
     const detail = errorDetails(error);
     const appCheckFailure = /app.?check|recaptcha/i.test(detail);
     setConnection(appCheckFailure ? "APP CHECK NEEDS SETUP" : "CONNECTION ERROR", "error");
-    showNotice("NOVA could not initialize secure AI access — " + detail + ". Verify that the reCAPTCHA Enterprise key is a score-based Web key for the exact published domain, that the same key is registered for this Firebase Web app, and that Firebase AI Logic replay-protection settings match the client.");
-    console.error("NOVA Firebase initialization failed:", error);
+    showNotice("XEVORIN could not initialize secure AI access — " + detail + ". Verify that the reCAPTCHA Enterprise key is a score-based Web key for the exact published domain, that the same key is registered for this Firebase Web app, and that Firebase AI Logic replay-protection settings match the client.");
+    console.error("XEVORIN Firebase initialization failed:", error);
   }
 }
 
@@ -362,7 +362,7 @@ async function sendMessage() {
   const message = input.value.trim();
   if (!message && !attachedText && !attachedMediaPart) { showNotice("আগে একটি বার্তা লিখুন অথবা + বাটন থেকে ফাইল/ছবি যোগ করুন।"); input.focus(); return; }
   if (!firebaseReady || !chatSession) {
-    showNotice("NOVA is not connected yet. Check the connection notice above before sending.");
+    showNotice("XEVORIN is not connected yet. Check the connection notice above before sending.");
     return;
   }
   const textBody = attachedText ? message + "\n\nAttached file (" + attachedName + "):\n" + attachedText : message;
@@ -402,10 +402,10 @@ async function sendMessage() {
     const raw = (String(error?.code || "") + " " + String(error?.message || "")).toLowerCase();
     let guidance = "Check your internet connection and try again.";
     if (raw.includes("app check") || raw.includes("permission_denied") || raw.includes("403")) {
-      guidance = "Firebase App Check blocked the request. The NOVA web domain must be registered in Firebase App Check (reCAPTCHA Enterprise), and Firebase AI Logic enforcement/replay-protection settings must match the app.";
+      guidance = "Firebase App Check blocked the request. The XEVORIN web domain must be registered in Firebase App Check (reCAPTCHA Enterprise), and Firebase AI Logic enforcement/replay-protection settings must match the app.";
       setConnection("APP CHECK NEEDS SETUP", "error");
     } else if (raw.includes("api key") || raw.includes("invalid_argument") || raw.includes("400")) {
-      guidance = "Check that the Firebase web API key belongs to the NOVA Firebase project and is allowed for this website.";
+      guidance = "Check that the Firebase web API key belongs to the XEVORIN Firebase project and is allowed for this website.";
       setConnection("FIREBASE CONFIG ERROR", "error");
     } else if (raw.includes("resource_exhausted") || raw.includes("429") || raw.includes("quota")) {
       guidance = "The AI service quota or rate limit may have been reached. Wait a little and try again.";
@@ -416,10 +416,10 @@ async function sendMessage() {
     } else {
       setConnection("AI REQUEST FAILED", "error");
     }
-    reply.textContent = "NOVA couldn't send this request. " + details + "\n" + guidance;
+    reply.textContent = "XEVORIN couldn't send this request. " + details + "\n" + guidance;
     saveConversationMessage("model", reply.textContent);
     showNotice(guidance + " Technical detail: " + details);
-    console.error("NOVA AI request failed:", error);
+    console.error("XEVORIN AI request failed:", error);
   } finally {
     $("send").disabled = false;
     $("typing").hidden = true;
@@ -433,7 +433,7 @@ async function stopLiveCamera() {
   cameraStream = null;
   const video = $("livePreview"); if (video) video.srcObject = null;
   $("liveVisionPanel")?.classList.remove("open");
-  const button = $("videoCall"); if (button) { button.classList.remove("active"); button.setAttribute("aria-label", "Start NOVA video call"); }
+  const button = $("videoCall"); if (button) { button.classList.remove("active"); button.setAttribute("aria-label", "Start XEVORIN video call"); }
   const status = $("liveVisionStatus"); if (status) status.textContent = "Camera is off. Video frames are sent only while this preview is active.";
 }
 async function sendLiveVideoFrame() {
@@ -455,7 +455,7 @@ async function sendLiveVideoFrame() {
       reader.onerror = reject; reader.readAsDataURL(blob);
     });
     if (data) await liveSession.sendVideoRealtime({ mimeType: "image/jpeg", data });
-    $("liveVisionStatus").textContent = "Live camera frames are being sent to NOVA at about 1 frame per second.";
+    $("liveVisionStatus").textContent = "Live camera frames are being sent to XEVORIN at about 1 frame per second.";
   } catch (error) {
     $("liveVisionStatus").textContent = "Camera frame sending stopped: " + errorDetails(error);
     await stopLiveCamera();
@@ -471,8 +471,8 @@ async function toggleLiveCamera() {
     cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 768 }, height: { ideal: 768 } }, audio: false });
     const video = $("livePreview"); video.srcObject = cameraStream; await video.play();
     $("liveVisionPanel").classList.add("open");
-    button.classList.add("active"); button.setAttribute("aria-label", "End NOVA video call");
-    $("liveVisionStatus").textContent = "Camera is on. Frames are sent to NOVA at about 1 FPS while Live Voice remains active.";
+    button.classList.add("active"); button.setAttribute("aria-label", "End XEVORIN video call");
+    $("liveVisionStatus").textContent = "Camera is on. Frames are sent to XEVORIN at about 1 FPS while Live Voice remains active.";
     await sendLiveVideoFrame(); videoFrameTimer = window.setInterval(sendLiveVideoFrame, 1000);
   } catch (error) {
     await stopLiveCamera();
@@ -485,18 +485,18 @@ async function toggleLiveVoice() {
     await stopLiveCamera();
     button.disabled = true;
     try { await liveController.stop(); await liveSession?.close?.(); }
-    catch (error) { console.warn("NOVA live voice stop warning:", error); }
+    catch (error) { console.warn("XEVORIN live voice stop warning:", error); }
     liveController = null; liveSession = null;
-    button.classList.remove("active"); button.setAttribute("aria-label", "Start audio call with NOVA");
+    button.classList.remove("active"); button.setAttribute("aria-label", "Start audio call with XEVORIN");
     button.disabled = false; setConnection("SECURE AI READY", "ready"); return;
   }
-  if (!firebaseReady || !liveModelInstance) { showNotice("NOVA must finish connecting before Live Voice can start."); return; }
+  if (!firebaseReady || !liveModelInstance) { showNotice("XEVORIN must finish connecting before Live Voice can start."); return; }
   button.disabled = true; setConnection("STARTING LIVE VOICE");
   try {
     liveSession = await liveModelInstance.connect();
     // Must run from this click so the browser can request microphone access and start audio playback.
     liveController = await startAudioConversation(liveSession);
-    button.classList.add("active"); button.setAttribute("aria-label", "End audio call with NOVA");
+    button.classList.add("active"); button.setAttribute("aria-label", "End audio call with XEVORIN");
     setConnection("LIVE VOICE ACTIVE", "ready");
   } catch (error) {
     try { await liveSession?.close?.(); } catch (_) {}
@@ -552,57 +552,57 @@ $("quickExportHistory")?.addEventListener("click", () => { closeOverflowMenu(); 
 $("quickExportWorkspace")?.addEventListener("click", () => { closeOverflowMenu(); $("exportWorkspace").click(); });
 $("quickImportWorkspace")?.addEventListener("click", () => { closeOverflowMenu(); $("importWorkspace").click(); });
 $("quickSystemStatus")?.addEventListener("click", () => { closeOverflowMenu(); $("capabilityToggle").click(); });
-$("quickInstall")?.addEventListener("click", () => { closeOverflowMenu(); $("installNOVA").click(); });
+$("quickInstall")?.addEventListener("click", () => { closeOverflowMenu(); $("installXEVORIN").click(); });
 let deferredInstallPrompt = null;
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   deferredInstallPrompt = event;
-  $("installNOVA").hidden = false;
+  $("installXEVORIN").hidden = false;
   $("quickInstall").hidden = false;
 });
-$("installNOVA")?.addEventListener("click", async () => {
+$("installXEVORIN")?.addEventListener("click", async () => {
   if (!deferredInstallPrompt) {
-    showNotice("To install NOVA, open your browser menu and choose Add to Home screen or Install app.");
+    showNotice("To install XEVORIN, open your browser menu and choose Add to Home screen or Install app.");
     return;
   }
   deferredInstallPrompt.prompt();
   await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;
-  $("installNOVA").hidden = true;
+  $("installXEVORIN").hidden = true;
   $("quickInstall").hidden = true;
 });
 const menuToggle = $("menuToggle"), novaDrawer = $("novaDrawer"), drawerScrim = $("drawerScrim");
-function closeNOVA(drawerCloseButton = false) {
+function closeXEVORIN(drawerCloseButton = false) {
   novaDrawer.classList.remove("open"); novaDrawer.setAttribute("aria-hidden", "true");
   drawerScrim.hidden = true; menuToggle.setAttribute("aria-expanded", "false");
 }
-function openNOVA() {
+function openXEVORIN() {
   novaDrawer.classList.add("open"); novaDrawer.setAttribute("aria-hidden", "false");
   drawerScrim.hidden = false; menuToggle.setAttribute("aria-expanded", "true");
 }
-menuToggle.addEventListener("click", () => novaDrawer.classList.contains("open") ? closeNOVA() : openNOVA());
+menuToggle.addEventListener("click", () => novaDrawer.classList.contains("open") ? closeXEVORIN() : openXEVORIN());
 
 $("drawerSearch")?.addEventListener("click", () => {
-  closeNOVA();
+  closeXEVORIN();
   $("historyPanel").classList.add("open");
   $("historyToggle").setAttribute("aria-expanded", "true");
   $("historySearch").focus();
 });
 $("drawerImages")?.addEventListener("click", () => {
-  closeNOVA();
+  closeXEVORIN();
   $("mediaInput").click();
 });
 $("drawerLibrary")?.addEventListener("click", () => {
-  closeNOVA();
+  closeXEVORIN();
   showNotice("Library is not connected to cloud storage yet. Files you attach are used for the current chat only; workspace notes and files remain on this device.");
 });
 $("drawerCustomize")?.addEventListener("click", () => {
-  closeNOVA();
-  showNotice("NOVA currently keeps its original animated deep-space theme. Additional appearance controls are not connected yet.");
+  closeXEVORIN();
+  showNotice("XEVORIN currently keeps its original animated deep-space theme. Additional appearance controls are not connected yet.");
 });
 $("drawerRemote")?.addEventListener("click", () => {
-  closeNOVA();
-  showNotice("Remote device control is not available yet. NOVA will not claim to control another phone or computer until a secure device connection is implemented.");
+  closeXEVORIN();
+  showNotice("Remote device control is not available yet. XEVORIN will not claim to control another phone or computer until a secure device connection is implemented.");
 });
 $("cameraAttach")?.addEventListener("click", () => {
   closeAttachMenu();
@@ -612,23 +612,23 @@ $("cameraAttach")?.addEventListener("click", () => {
 });
 $("pluginsAttach")?.addEventListener("click", () => {
   closeAttachMenu();
-  showNotice("No external plugins are connected to this NOVA build yet. Plugin actions are shown here as a planned integration, not an active service.");
+  showNotice("No external plugins are connected to this XEVORIN build yet. Plugin actions are shown here as a planned integration, not an active service.");
 });
 $("thinkHarder")?.addEventListener("click", () => {
   thinkHarderMode = !thinkHarderMode;
   $("thinkHarder").setAttribute("aria-pressed", String(thinkHarderMode));
   closeAttachMenu();
-  showNotice(thinkHarderMode ? "Think harder is on for the next messages. NOVA will be asked to reason more carefully." : "Think harder is off.");
+  showNotice(thinkHarderMode ? "Think harder is on for the next messages. XEVORIN will be asked to reason more carefully." : "Think harder is off.");
 });
 
-$("menuClose").addEventListener("click", () => closeNOVA(true));
-drawerScrim.addEventListener("click", () => closeNOVA());
-document.addEventListener("keydown", event => { if (event.key === "Escape") closeNOVA(); });
+$("menuClose").addEventListener("click", () => closeXEVORIN(true));
+drawerScrim.addEventListener("click", () => closeXEVORIN());
+document.addEventListener("keydown", event => { if (event.key === "Escape") closeXEVORIN(); });
 $("drawerExportHistory").addEventListener("click", () => $("exportHistory").click());
 $("drawerExportWorkspace").addEventListener("click", () => $("exportWorkspace").click());
 $("drawerImportWorkspace").addEventListener("click", () => $("importWorkspace").click());
-if (newChatButton) newChatButton.addEventListener("click", () => { startNewConversation(); $("workspacePanel").classList.remove("open"); closeNOVA(); });
-if (newChatDrawer) newChatDrawer.addEventListener("click", () => { startNewConversation(); closeNOVA(); });
+if (newChatButton) newChatButton.addEventListener("click", () => { startNewConversation(); $("workspacePanel").classList.remove("open"); closeXEVORIN(); });
+if (newChatDrawer) newChatDrawer.addEventListener("click", () => { startNewConversation(); closeXEVORIN(); });
 $("historySearch").addEventListener("input", renderHistory);
 $("historyToggle").addEventListener("click", () => {
   const open = $("historyPanel").classList.toggle("open");
@@ -738,11 +738,11 @@ const approvePlanButton = $("approveAgentPlan");
 $("createAgentPlan").addEventListener("click", async () => {
   const goal = $("agentGoal").value.trim();
   if (!goal) { plannerStatus.textContent = "Describe your goal first."; return; }
-  if (!firebaseReady || !modelInstance) { plannerStatus.textContent = "NOVA AI is not connected yet."; return; }
+  if (!firebaseReady || !modelInstance) { plannerStatus.textContent = "XEVORIN AI is not connected yet."; return; }
   const createButton = $("createAgentPlan");
   createButton.disabled = true; approvePlanButton.hidden = true;
   plannerPreview.hidden = true; plannerPreview.replaceChildren(); pendingAgentPlan = null;
-  plannerStatus.textContent = "NOVA is breaking your goal into practical steps…";
+  plannerStatus.textContent = "XEVORIN is breaking your goal into practical steps…";
   try {
     const prompt = `Create a practical, safe, beginner-friendly checklist for this goal: ${goal}
 Return ONLY valid JSON with this exact shape: {"title":"short plan title","steps":["one actionable step","next step"]}.
@@ -758,7 +758,7 @@ Use 3 to 10 concise steps, maximum 12. Do not claim to perform any step. Do not 
     plannerStatus.textContent = "Draft ready. Review every step before adding it to your local task list.";
   } catch (error) {
     plannerStatus.textContent = "Could not create a plan: " + errorDetails(error);
-    console.error("NOVA agent planner failed:", error);
+    console.error("XEVORIN agent planner failed:", error);
   } finally { createButton.disabled = false; }
 });
 approvePlanButton.addEventListener("click", () => {
