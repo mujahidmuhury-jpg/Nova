@@ -180,11 +180,36 @@ function addMessage(role, text) {
   body.parentElement.scrollIntoView({ behavior: "smooth", block: "end" });
   return body;
 }
+const speechLanguageSelect = $("speechLanguage");
+const SPEECH_LANGUAGE_KEY = "xevorin.speech.language.v1";
+function selectedSpeechLanguage() {
+  return speechLanguageSelect?.value || "bn-BD";
+}
+if (speechLanguageSelect) {
+  const savedSpeechLanguage = localStorage.getItem(SPEECH_LANGUAGE_KEY);
+  if (savedSpeechLanguage && [...speechLanguageSelect.options].some(option => option.value === savedSpeechLanguage)) {
+    speechLanguageSelect.value = savedSpeechLanguage;
+  }
+  speechLanguageSelect.addEventListener("change", () => {
+    localStorage.setItem(SPEECH_LANGUAGE_KEY, selectedSpeechLanguage());
+    if (recognition) recognition.lang = selectedSpeechLanguage();
+  });
+}
+function speechLocaleForText(text) {
+  if (/[\\u0980-\\u09FF]/u.test(text)) return "bn-BD";
+  if (/[\\u0900-\\u097F]/u.test(text)) return "hi-IN";
+  if (/[\\u0600-\\u06FF]/u.test(text)) {
+    return selectedSpeechLanguage() === "ur-PK" ? "ur-PK" : "ar-SA";
+  }
+  if (/[\\u0400-\\u04FF]/u.test(text)) return "ru-RU";
+  const selected = selectedSpeechLanguage();
+  return selected === "bn-BD" ? (navigator.language || "en-US") : selected;
+}
 function speak(text) {
   if (!speechEnabled || !("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = navigator.language || "en-US";
+  utterance.lang = speechLocaleForText(text);
   speechSynthesis.speak(utterance);
 }
 
@@ -717,16 +742,32 @@ if (SpeechRecognition) {
   recognition = new SpeechRecognition();
   recognition.continuous = false;
   recognition.interimResults = false;
-  recognition.lang = navigator.language || "en-US";
-  recognition.onstart = () => showNotice("Listening… speak now. Your words will appear in the message box.");
-  recognition.onend = () => { if ($("setupNotice").textContent.startsWith("Listening")) $("setupNotice").style.display = "none"; };
+  recognition.lang = selectedSpeechLanguage();
+  recognition.onstart = () => showNotice("Listening in " + selectedSpeechLanguage() + "… speak now. Your message will be sent automatically.");
+  recognition.onend = () => {
+    if ($("setupNotice").textContent.startsWith("Listening")) $("setupNotice").style.display = "none";
+  };
   recognition.onresult = event => {
-    input.value = (input.value + " " + event.results[0][0].transcript).trim();
+    const transcript = event.results?.[0]?.[0]?.transcript?.trim() || "";
+    if (!transcript) {
+      showNotice("No speech was recognized. Choose the correct language and try again.");
+      return;
+    }
+    input.value = transcript;
     input.dispatchEvent(new Event("input"));
     input.focus();
+    $("setupNotice").style.display = "none";
+    sendMessage();
   };
-  recognition.onerror = event => showNotice("Microphone input failed: " + (event.error || "speech recognition error") + ". Check browser microphone permission and try again.");
-  $("mic").addEventListener("click", () => { try { recognition.start(); } catch (error) { showNotice("Microphone could not start: " + errorDetails(error) + ". Try again after checking microphone permission."); } });
+  recognition.onerror = event => showNotice("Microphone input failed: " + (event.error || "speech recognition error") + ". Check browser microphone permission and the selected voice language, then try again.");
+  $("mic").addEventListener("click", () => {
+    try {
+      recognition.lang = selectedSpeechLanguage();
+      recognition.start();
+    } catch (error) {
+      showNotice("Microphone could not start: " + errorDetails(error) + ". Try again after checking microphone permission.");
+    }
+  });
 } else {
   $("mic").addEventListener("click", () => addMessage("ai", "Speech recognition is not supported by this browser. Try Chrome or type your message."));
 }
