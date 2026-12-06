@@ -9,6 +9,7 @@ const chatEl = $("chat");
 const input = $("prompt");
 let chatSession = null;
 let modelInstance = null;
+let fallbackModelInstance = null;
 let appCheckInstance = null;
 let aiInstance = null;
 let liveModelInstance = null;
@@ -440,6 +441,42 @@ async function sendMessage() {
       setConnection("AI MODEL ERROR", "error");
     } else {
       setConnection("AI REQUEST FAILED", "error");
+    }
+    const canTryLiteFallback = !mediaPart &&
+      /resource_exhausted|429|quota|503|overloaded|model.*not found|404/i.test(raw) &&
+      Boolean(aiInstance);
+    if (canTryLiteFallback) {
+      try {
+        reply.textContent = "";
+        fallbackModelInstance ||= getGenerativeModel(aiInstance, {
+          model: "gemini-3.5-flash-lite",
+          systemInstruction: "You are XEVORIN, Mujahid's multilingual personal AI assistant. Reply in the language the user uses. Be helpful, concise, and honest."
+        });
+        const savedMessages = activeConversation().messages;
+        const fallbackHistory = toGeminiHistory(savedMessages.slice(0, -1));
+        chatSession = fallbackModelInstance.startChat({ history: fallbackHistory });
+        const fallbackResult = await chatSession.sendMessageStream(modelInput);
+        let fallbackText = "";
+        for await (const chunk of fallbackResult.stream) {
+          const part = chunk.text();
+          if (part) {
+            fallbackText += part;
+            reply.textContent = fallbackText;
+          }
+        }
+        const fallbackResponse = await fallbackResult.response;
+        const fallbackAnswer = fallbackResponse.text() || fallbackText;
+        if (!fallbackAnswer.trim()) throw new Error("The lightweight fallback returned an empty response.");
+        reply.textContent = fallbackAnswer;
+        saveConversationMessage("model", fallbackAnswer);
+        speak(fallbackAnswer);
+        setConnection("AI READY · LITE FALLBACK", "ready");
+        showNotice("The main AI model was temporarily unavailable. XEVORIN answered using its lightweight fallback model.");
+        return;
+      } catch (fallbackError) {
+        console.warn("XEVORIN lightweight fallback failed:", fallbackError);
+        reply.textContent = "";
+      }
     }
     reply.textContent = "XEVORIN couldn't send this request. " + details + "\n" + guidance;
     saveConversationMessage("model", reply.textContent);
