@@ -427,8 +427,8 @@ async function sendMessage() {
     const details = errorDetails(error);
     const raw = (String(error?.code || "") + " " + String(error?.message || "")).toLowerCase();
     let guidance = "Check your internet connection and try again.";
-    if (raw.includes("app check") || raw.includes("permission_denied") || raw.includes("403")) {
-      guidance = "Firebase App Check blocked the request. The XEVORIN web domain must be registered in Firebase App Check (reCAPTCHA Enterprise), and Firebase AI Logic enforcement/replay-protection settings must match the app.";
+    if (raw.includes("app check") || raw.includes("appcheck") || raw.includes("recaptcha") || raw.includes("permission_denied") || raw.includes("403")) {
+      guidance = "Firebase App Check rejected this browser. In Google Cloud reCAPTCHA Enterprise, verify that the score-based Web key allows muj ahidmuhury-jpg.github.io (without a path); then in Firebase Console > App Check > Apps, verify that this exact key is registered for the XEVORIN Web app. Keep Firebase AI Logic protection enabled; do not expose a Gemini API key in the browser.";
       setConnection("APP CHECK NEEDS SETUP", "error");
     } else if (raw.includes("api key") || raw.includes("invalid_argument") || raw.includes("400")) {
       guidance = "Check that the Firebase web API key belongs to the XEVORIN Firebase project and is allowed for this website.";
@@ -478,8 +478,14 @@ async function sendMessage() {
         reply.textContent = "";
       }
     }
-    reply.textContent = "XEVORIN couldn't send this request. " + details + "\n" + guidance;
-    saveConversationMessage("model", reply.textContent);
+    // A transport/security failure is not an AI answer. Remove the empty assistant
+    // bubble, keep the user's message in history, and restore typed text for retry.
+    reply.parentElement?.remove();
+    if (message && !input.value) {
+      input.value = message;
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 140) + "px";
+    }
     showNotice(guidance + " Technical detail: " + details);
     console.error("XEVORIN AI request failed:", error);
   } finally {
