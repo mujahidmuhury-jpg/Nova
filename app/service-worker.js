@@ -1,4 +1,4 @@
-const CACHE = "xevorin-web-shell-v13";
+const CACHE = "xevorin-web-shell-v14";
 const SHELL = [
   "./",
   "./index.html",
@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
-  const isAppCode = /\\.(?:js|css|html)$/.test(url.pathname);
+  const isAppCode = /\.(?:js|css|html)$/.test(url.pathname);
   // Always check the network first for the app shell and executable code. This prevents
   // an older cached app.js from continuing to send an obsolete Firebase media payload.
   if (request.mode === "navigate" || isAppCode) {
