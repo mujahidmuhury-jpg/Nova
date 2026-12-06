@@ -196,12 +196,12 @@ if (speechLanguageSelect) {
   });
 }
 function speechLocaleForText(text) {
-  if (/[\\u0980-\\u09FF]/u.test(text)) return "bn-BD";
-  if (/[\\u0900-\\u097F]/u.test(text)) return "hi-IN";
-  if (/[\\u0600-\\u06FF]/u.test(text)) {
+  if (/[\u0980-\u09FF]/u.test(text)) return "bn-BD";
+  if (/[\u0900-\u097F]/u.test(text)) return "hi-IN";
+  if (/[\u0600-\u06FF]/u.test(text)) {
     return selectedSpeechLanguage() === "ur-PK" ? "ur-PK" : "ar-SA";
   }
-  if (/[\\u0400-\\u04FF]/u.test(text)) return "ru-RU";
+  if (/[\u0400-\u04FF]/u.test(text)) return "ru-RU";
   const selected = selectedSpeechLanguage();
   return selected === "bn-BD" ? (navigator.language || "en-US") : selected;
 }
