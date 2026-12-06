@@ -1,4 +1,4 @@
-# NOVA AI — capability roadmap
+# XEVORIN AI — capability roadmap
 
 This roadmap separates browser capabilities from features that require Android permissions, cloud services, or physical hardware. A feature is not considered complete merely because it appears in the interface; it must be implemented, tested, and described honestly.
 
@@ -15,7 +15,7 @@ This roadmap separates browser capabilities from features that require Android p
 - Existing browser speech-to-text dictation and spoken replies.
 
 ### Available limited integrations
-- Specific public URL reading (web pages and PDFs) through Firebase URL Context; NOVA displays retrieved URLs as source links. Retrieved content counts toward model input tokens. This is not general Google Search.
+- Specific public URL reading (web pages and PDFs) through Firebase URL Context; XEVORIN displays retrieved URLs as source links. Retrieved content counts toward model input tokens. This is not general Google Search.
 
 ### Experimental preview integration
 - Live two-way voice using Firebase AI Logic Live API (gemini-3.1-flash-live-preview).
