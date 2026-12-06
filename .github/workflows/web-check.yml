@@ -1,4 +1,4 @@
-name: Check NOVA browser app
+name: Check XEVORIN browser app
 
 on:
   pull_request:
