@@ -62,7 +62,7 @@ button,textarea{font:inherit}button{cursor:pointer}
 textarea{display:block;width:100%;resize:none;min-height:46px;max-height:140px;border:0;outline:0;background:transparent;color:white;padding:8px 9px;font-size:15px}
 textarea::placeholder{color:#71849f}
 .tools{display:flex;align-items:center;gap:8px;justify-content:space-between}
-.tool-left{display:flex;gap:7px;align-items:center;min-width:0}
+.tool-left{display:flex;gap:7px;align-items:center;min-width:0}.speech-language{width:66px;height:36px;flex:0 0 66px;border:1px solid #42516a;border-radius:18px;background:#202a39;color:#e8f4ff;font-size:11px;padding:0 5px;outline:none}.speech-language:focus{border-color:#64dfff}
 .tool{width:40px;height:40px;flex:0 0 auto;border-radius:50%;border:1px solid #42516a;background:#202a39;color:#fff;font-size:16px;display:inline-flex;align-items:center;justify-content:center}.tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .send{width:42px;height:42px;flex:0 0 42px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;padding:0;background:#2563eb;color:#fff;font-weight:650;box-shadow:0 2px 10px #2563eb55}.send svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.send span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .send:disabled{opacity:.5;cursor:wait}
@@ -186,7 +186,7 @@ textarea::placeholder{color:#71849f}
               <button class="attach-menu-item" id="thinkHarder" type="button" role="menuitem" aria-pressed="false"><span class="menu-icon media-icon"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-6-6a7 7 0 1 1 8 0c-1 .8-1 1.5-1 2H9c0-.5 0-1.2-1-2z"/></svg></span><span><strong>Think harder</strong><small>Ask XEVORIN for deeper reasoning</small></span></button>
             </div>
           </div>
-          <button class="tool" id="mic" type="button" aria-label="Dictate a message" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></button>
+          <select class="speech-language" id="speechLanguage" aria-label="Voice input language" title="Choose speaking language"><option value="bn-BD">বাংলা</option><option value="en-US">EN</option><option value="hi-IN">हिंदी</option><option value="ur-PK">اردو</option><option value="ar-SA">العربية</option><option value="es-ES">ES</option><option value="fr-FR">FR</option><option value="de-DE">DE</option></select><button class="tool" id="mic" type="button" aria-label="Speak and send a message" title="Speak and send"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></button>
           <button class="tool call-tool" id="liveVoice" type="button" aria-label="Start audio call with XEVORIN" title="Audio call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4M22 11v2"/></svg></button>
           <button class="tool call-tool" id="videoCall" type="button" aria-label="Start XEVORIN video call" title="Video call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button>
           <input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.log">
