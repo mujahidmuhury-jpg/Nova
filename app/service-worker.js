@@ -1,4 +1,4 @@
-const CACHE = "xevorin-web-shell-v14";
+const CACHE = "xevorin-web-shell-v15";
 const SHELL = [
   "./",
   "./index.html",
