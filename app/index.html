@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#02030a">
-<meta name="description" content="NOVA AI — Beyond Intelligence">
+<meta name="description" content="XEVORIN AI — Beyond Intelligence">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./nova-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./capabilities.css?v=10">
-<title>NOVA AI • Assistant</title>
+<title>XEVORIN AI • Assistant</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#02030a;--line:#24385b;--cyan:#64dfff;--violet:#9a72ff;--muted:#9aaec8}
@@ -91,26 +91,26 @@ textarea::placeholder{color:#71849f}
 <canvas id="space" aria-hidden="true"></canvas>
 <div class="shell">
   <header class="nova-topbar">
-    <button class="menu-trigger" id="menuToggle" type="button" aria-label="Open NOVA menu" aria-expanded="false" aria-controls="novaDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
-    <span class="topbar-brand">NOVA <small>AI</small></span>
+    <button class="menu-trigger" id="menuToggle" type="button" aria-label="Open XEVORIN menu" aria-expanded="false" aria-controls="novaDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    <span class="topbar-brand">XEVORIN <small>AI</small></span>
     <div class="topbar-actions">
       <button class="topbar-icon" id="newChat" type="button" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
       <div class="overflow-wrap">
         <button class="topbar-icon" id="overflowToggle" type="button" aria-label="More options" title="More options" aria-expanded="false" aria-controls="overflowMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
-        <div class="overflow-menu" id="overflowMenu" role="menu" aria-label="More NOVA options" hidden>
+        <div class="overflow-menu" id="overflowMenu" role="menu" aria-label="More XEVORIN options" hidden>
           <button type="button" role="menuitem" id="quickExportHistory">Export chat history</button>
           <button type="button" role="menuitem" id="quickExportWorkspace">Export workspace backup</button>
           <button type="button" role="menuitem" id="quickImportWorkspace">Import workspace backup</button>
           <button type="button" role="menuitem" id="quickSystemStatus">System status</button>
-          <button type="button" role="menuitem" id="quickInstall" hidden>Install NOVA</button>
+          <button type="button" role="menuitem" id="quickInstall" hidden>Install XEVORIN</button>
         </div>
       </div>
     </div>
   </header>
   <button class="drawer-scrim" id="drawerScrim" type="button" aria-label="Close menu" hidden></button>
   <aside class="nova-drawer" id="novaDrawer" aria-label="Main menu" aria-hidden="true">
-    <div class="drawer-heading"><div><strong>NOVA AI</strong><small>Your personal assistant</small></div><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">×</button></div>
-    <nav class="drawer-nav" aria-label="NOVA navigation">
+    <div class="drawer-heading"><div><strong>XEVORIN AI</strong><small>Your personal assistant</small></div><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">×</button></div>
+    <nav class="drawer-nav" aria-label="XEVORIN navigation">
       <button class="drawer-link new-chat-link" id="newChatDrawer" type="button"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>New chat</button>
       <button class="drawer-link" id="drawerSearch" type="button"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span>Search chats</button>
       <button class="drawer-link" id="drawerImages" type="button"><span class="drawer-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 20"/></svg></span>Images</button>
@@ -120,19 +120,19 @@ textarea::placeholder{color:#71849f}
       <button class="drawer-link" id="drawerRemote" type="button"><span class="drawer-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M5 19h14"/></svg></span>Remote</button>
       <button class="drawer-link" id="capabilityToggle" type="button" aria-expanded="false"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span>Explore capabilities</button>
       <button class="drawer-link" id="historyToggle" type="button" aria-expanded="false"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg></span>Chat history</button>
-      <button class="drawer-link" id="installNOVA" type="button" hidden><span class="drawer-icon">↓</span>Install NOVA</button>
+      <button class="drawer-link" id="installXEVORIN" type="button" hidden><span class="drawer-icon">↓</span>Install XEVORIN</button>
       <div class="drawer-section-label">YOUR DATA</div>
       <button class="drawer-link" id="drawerExportHistory" type="button"><span class="drawer-icon">⇩</span>Export chat history</button>
       <button class="drawer-link" id="drawerExportWorkspace" type="button"><span class="drawer-icon">▣</span>Export workspace backup</button>
       <button class="drawer-link" id="drawerImportWorkspace" type="button"><span class="drawer-icon">⇧</span>Import workspace backup</button>
     </nav>
     <section class="history-panel" id="historyPanel" aria-label="Saved conversations"><h2>Chat history on this device</h2><input id="historySearch" type="search" placeholder="Search saved conversations…" aria-label="Search chat history"><div class="history-list" id="historyList"></div><button class="workspace-action" id="exportHistory" type="button">Export chat history</button><p class="workspace-muted">History is stored locally in this browser, not synced to other devices.</p></section>
-    <section class="capability-panel" id="capabilityPanel" aria-label="NOVA capability status"><div class="capability-heading"><h2>NOVA capability &amp; system status</h2><button class="workspace-action" id="refreshCapabilities" type="button">Run checks again</button></div><p class="capability-summary" id="capabilitySummary" aria-live="polite">Checking this browser…</p><div class="capability-list" id="capabilityList"></div><p class="capability-footnote" id="offlineNote">The status panel reports real browser capabilities and clearly labels planned integrations. It cannot test Android-only permissions or Play Protect.</p></section>
-    <div class="drawer-footnote">NOVA · Beyond Intelligence</div>
+    <section class="capability-panel" id="capabilityPanel" aria-label="XEVORIN capability status"><div class="capability-heading"><h2>XEVORIN capability &amp; system status</h2><button class="workspace-action" id="refreshCapabilities" type="button">Run checks again</button></div><p class="capability-summary" id="capabilitySummary" aria-live="polite">Checking this browser…</p><div class="capability-list" id="capabilityList"></div><p class="capability-footnote" id="offlineNote">The status panel reports real browser capabilities and clearly labels planned integrations. It cannot test Android-only permissions or Play Protect.</p></section>
+    <div class="drawer-footnote">XEVORIN · Beyond Intelligence</div>
   </aside>
-  <section class="hero" aria-label="NOVA AI identity">
+  <section class="hero" aria-label="XEVORIN AI identity">
     <div class="symbol"><canvas id="core" aria-hidden="true"></canvas></div>
-    <svg class="logo" viewBox="0 0 900 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NOVA AI">
+    <svg class="logo" viewBox="0 0 900 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="XEVORIN AI">
       <defs>
         <linearGradient id="flow" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="#00eaff"/><stop offset="22%" stop-color="#436bff"/><stop offset="42%" stop-color="#ffffff"/><stop offset="62%" stop-color="#b46aff"/><stop offset="82%" stop-color="#00eaff"/><stop offset="100%" stop-color="#ffffff"/>
@@ -141,7 +141,7 @@ textarea::placeholder{color:#71849f}
         </linearGradient>
         <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
       </defs>
-      <text x="450" y="125" class="glow">NOVA AI</text><text x="450" y="125" class="outline">NOVA AI</text>
+      <text x="450" y="125" class="glow">XEVORIN AI</text><text x="450" y="125" class="outline">XEVORIN AI</text>
     </svg>
     <div class="subtitle">BEYOND INTELLIGENCE</div>
     <div class="state"><span class="dot" id="connectionDot"></span><span id="connectionState">CONNECTING SECURE AI</span></div>
@@ -149,7 +149,7 @@ textarea::placeholder{color:#71849f}
   <main>
     <section class="welcome" id="welcome">
       <h1>How can I help <span class="gradient">today?</span></h1>
-      <p>Your NOVA assistant, right in your browser. Type or use your microphone. No APK installation required.</p>
+      <p>Your XEVORIN assistant, right in your browser. Type or use your microphone. No APK installation required.</p>
       <div class="chips">
         <button class="chip" data-prompt="Explain something clearly, step by step.">Explain something</button>
         <button class="chip" data-prompt="Help me plan my day and prioritize my tasks.">Plan my day</button>
@@ -159,21 +159,21 @@ textarea::placeholder{color:#71849f}
     <div class="notice" id="setupNotice" role="status"></div>
     <section class="live-vision" id="liveVisionPanel" aria-label="Live camera preview"><video id="livePreview" autoplay muted playsinline></video><p id="liveVisionStatus">Camera is off. Video frames are sent only while this preview is active.</p></section>
     <section class="chat" id="chat" aria-live="polite"></section>
-    <div class="typing" id="typing" hidden>NOVA is thinking…</div>
+    <div class="typing" id="typing" hidden>XEVORIN is thinking…</div>
   </main>
-  <section class="workspace" id="workspacePanel" aria-label="NOVA workspace"><h2>Your private workspace</h2><p class="workspace-muted">Tasks, notes and saved memory stay in this browser on this device. They are not cloud-synced yet. Browser reminders work only while this page is open.</p>
-<div class="agent-planner" aria-label="NOVA task planner">
-  <h3>NOVA Agent Planner</h3>
-  <p class="workspace-muted">Describe a goal. NOVA will draft a checklist for your review. Nothing is added until you approve it; this planner does not control other apps or perform external actions.</p>
+  <section class="workspace" id="workspacePanel" aria-label="XEVORIN workspace"><h2>Your private workspace</h2><p class="workspace-muted">Tasks, notes and saved memory stay in this browser on this device. They are not cloud-synced yet. Browser reminders work only while this page is open.</p>
+<div class="agent-planner" aria-label="XEVORIN task planner">
+  <h3>XEVORIN Agent Planner</h3>
+  <p class="workspace-muted">Describe a goal. XEVORIN will draft a checklist for your review. Nothing is added until you approve it; this planner does not control other apps or perform external actions.</p>
   <textarea id="agentGoal" maxlength="2000" rows="3" placeholder="What do you want to achieve?"></textarea>
   <button class="workspace-action" id="createAgentPlan" type="button">Create an AI plan</button>
   <div id="agentPlanStatus" class="workspace-status" role="status" aria-live="polite"></div>
   <div id="agentPlanPreview" class="agent-plan-preview" hidden></div>
   <button class="workspace-action" id="approveAgentPlan" type="button" hidden>Add approved steps to my tasks</button>
-</div><div class="workspace-grid"><div class="workspace-card"><h3>Tasks & reminders</h3><input id="taskTitle" maxlength="180" placeholder="What do you need to do?"><input id="taskDue" type="datetime-local" aria-label="Optional task reminder time"><button class="workspace-action" id="addTask" type="button">Add task</button><button class="workspace-action" id="enableNotices" type="button">Enable notifications</button><div class="workspace-list" id="taskList"></div></div><div class="workspace-card"><h3>Notes</h3><textarea id="noteText" maxlength="10000" placeholder="Write a note to keep on this device…"></textarea><button class="workspace-action" id="saveNote" type="button">Save note</button><div class="workspace-list" id="noteList"></div></div><div class="workspace-card"><h3>Saved memory</h3><input id="memoryText" maxlength="500" placeholder="A preference or fact you want NOVA to remember…"><button class="workspace-action" id="saveMemory" type="button">Save memory</button><button class="workspace-action" id="clearMemories" type="button">Clear all saved memories</button><div class="workspace-list" id="memoryList"></div></div><div class="workspace-card"><h3>Create & edit files</h3><input id="workspaceFileName" maxlength="100" value="nova-note.txt" aria-label="File name"><textarea id="workspaceFileContent" maxlength="500000" style="min-height:130px" placeholder="Write or edit a text file…"></textarea><input id="workspaceFileInput" type="file" accept=".txt,.md,.json,.csv,.log,text/plain,application/json" style="display:none"><button class="workspace-action" id="openWorkspaceFile" type="button">Open text file</button><button class="workspace-action" id="downloadWorkspaceFile" type="button">Download file</button><p class="workspace-muted">Files are edited in this browser and downloaded to your device; they are not uploaded to NOVA servers.</p></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="workspace-muted">You control and can delete these local records.</span><button class="workspace-action" id="exportWorkspace" type="button">Export workspace data</button><button class="workspace-action" id="importWorkspace" type="button">Import & merge backup</button><input id="workspaceImportFile" type="file" accept=".json,application/json" style="display:none"></div><div class="workspace-status" id="workspaceStatus" role="status" aria-live="polite"></div></section>
+</div><div class="workspace-grid"><div class="workspace-card"><h3>Tasks & reminders</h3><input id="taskTitle" maxlength="180" placeholder="What do you need to do?"><input id="taskDue" type="datetime-local" aria-label="Optional task reminder time"><button class="workspace-action" id="addTask" type="button">Add task</button><button class="workspace-action" id="enableNotices" type="button">Enable notifications</button><div class="workspace-list" id="taskList"></div></div><div class="workspace-card"><h3>Notes</h3><textarea id="noteText" maxlength="10000" placeholder="Write a note to keep on this device…"></textarea><button class="workspace-action" id="saveNote" type="button">Save note</button><div class="workspace-list" id="noteList"></div></div><div class="workspace-card"><h3>Saved memory</h3><input id="memoryText" maxlength="500" placeholder="A preference or fact you want XEVORIN to remember…"><button class="workspace-action" id="saveMemory" type="button">Save memory</button><button class="workspace-action" id="clearMemories" type="button">Clear all saved memories</button><div class="workspace-list" id="memoryList"></div></div><div class="workspace-card"><h3>Create & edit files</h3><input id="workspaceFileName" maxlength="100" value="nova-note.txt" aria-label="File name"><textarea id="workspaceFileContent" maxlength="500000" style="min-height:130px" placeholder="Write or edit a text file…"></textarea><input id="workspaceFileInput" type="file" accept=".txt,.md,.json,.csv,.log,text/plain,application/json" style="display:none"><button class="workspace-action" id="openWorkspaceFile" type="button">Open text file</button><button class="workspace-action" id="downloadWorkspaceFile" type="button">Download file</button><p class="workspace-muted">Files are edited in this browser and downloaded to your device; they are not uploaded to XEVORIN servers.</p></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="workspace-muted">You control and can delete these local records.</span><button class="workspace-action" id="exportWorkspace" type="button">Export workspace data</button><button class="workspace-action" id="importWorkspace" type="button">Import & merge backup</button><input id="workspaceImportFile" type="file" accept=".json,application/json" style="display:none"></div><div class="workspace-status" id="workspaceStatus" role="status" aria-live="polite"></div></section>
   <div class="composer-wrap">
     <div class="composer">
-      <textarea id="prompt" rows="1" aria-label="Message NOVA" placeholder="Message NOVA…"></textarea>
+      <textarea id="prompt" rows="1" aria-label="Message XEVORIN" placeholder="Message XEVORIN…"></textarea>
       <div class="tools">
         <div class="tool-left">
           <div class="attach-menu-wrap">
@@ -183,12 +183,12 @@ textarea::placeholder{color:#71849f}
               <button class="attach-menu-item" id="mediaAttach" type="button" role="menuitem"><span class="menu-icon media-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 20"/></svg></span><span><strong>Photos</strong><small>Choose photos or videos</small></span></button>
               <button class="attach-menu-item" id="attach" type="button" role="menuitem"><span class="menu-icon file-icon"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v6h5M8 14h8M8 18h8"/></svg></span><span><strong>Files</strong><small>Text files: TXT, MD, CSV, JSON</small></span></button>
               <button class="attach-menu-item" id="pluginsAttach" type="button" role="menuitem"><span class="menu-icon file-icon"><svg viewBox="0 0 24 24"><path d="M8 8V5a2 2 0 1 1 4 0v3h3a2 2 0 1 1 0 4h-3v3a2 2 0 1 1-4 0v-3H5a2 2 0 1 1 0-4z"/></svg></span><span><strong>Plugins</strong><small>Connect supported services</small></span></button>
-              <button class="attach-menu-item" id="thinkHarder" type="button" role="menuitem" aria-pressed="false"><span class="menu-icon media-icon"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-6-6a7 7 0 1 1 8 0c-1 .8-1 1.5-1 2H9c0-.5 0-1.2-1-2z"/></svg></span><span><strong>Think harder</strong><small>Ask NOVA for deeper reasoning</small></span></button>
+              <button class="attach-menu-item" id="thinkHarder" type="button" role="menuitem" aria-pressed="false"><span class="menu-icon media-icon"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-6-6a7 7 0 1 1 8 0c-1 .8-1 1.5-1 2H9c0-.5 0-1.2-1-2z"/></svg></span><span><strong>Think harder</strong><small>Ask XEVORIN for deeper reasoning</small></span></button>
             </div>
           </div>
           <button class="tool" id="mic" type="button" aria-label="Dictate a message" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></button>
-          <button class="tool call-tool" id="liveVoice" type="button" aria-label="Start audio call with NOVA" title="Audio call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4M22 11v2"/></svg></button>
-          <button class="tool call-tool" id="videoCall" type="button" aria-label="Start NOVA video call" title="Video call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button>
+          <button class="tool call-tool" id="liveVoice" type="button" aria-label="Start audio call with XEVORIN" title="Audio call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4M22 11v2"/></svg></button>
+          <button class="tool call-tool" id="videoCall" type="button" aria-label="Start XEVORIN video call" title="Video call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button>
           <input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.log">
           <input id="mediaInput" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" style="display:none">
           <span id="fileName" style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px"></span>
@@ -196,7 +196,7 @@ textarea::placeholder{color:#71849f}
         <button class="send" id="send" type="button" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg><span>Send</span></button>
       </div>
     </div>
-    <div class="hint">NOVA can make mistakes. Check important information. Paste a public webpage or PDF URL for NOVA to read. Audio and video calls are experimental and require microphone/camera permission.</div>
+    <div class="hint">XEVORIN can make mistakes. Check important information. Paste a public webpage or PDF URL for XEVORIN to read. Audio and video calls are experimental and require microphone/camera permission.</div>
   </div>
 </div>
 <script type="module" src="./workspace.js?v=12"></script>
